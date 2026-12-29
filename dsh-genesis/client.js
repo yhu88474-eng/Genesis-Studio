@@ -18,367 +18,250 @@ window.__ModuleLoader__.load({
     const VOICE_LANGUAGE = 'zh'
     let voiceOwnerCtx = null
 
-    const en = {
-      _lang: 'en',
-      nav: 'Genesis Studio',
-      loading: 'Opening Genesis Studio…',
-      retry: 'Retry',
-      'app.eyebrow': 'DEEPSEEK HARNESS · GENERATIVE VISUAL LAB',
-      'app.title': 'Genesis Studio',
-      'app.subtitle': 'Describe an image. DeepSeek writes GVL; our own numpy + Pillow engine renders it locally.',
-      'badge.gvl': 'GVL 1.0',
-      'badge.engine': 'numpy + Pillow · local render',
-      'badge.engineOff': 'Renderer unavailable',
-      'badge.planner': 'Planner: {model}',
-      'badge.noLlm': 'No LLM service',
-      'notice.llmOff': 'No LLM service is available, so prompt planning is off. Presets and hand-edited GVL still render locally.',
-      'notice.engineOff': 'The Python renderer is not ready ({probe}). Check the runtime path or the plugin config; rendering would fail with a clear error.',
-      'notice.stateCorrupt': 'The saved history could not be read, so the studio started with empty history. The old file was kept as {file}.',
-      'notice.planned': 'Planned and rendered in {seconds}s.',
-      'notice.plannedDraft': 'Plan finished. Rendering locally next — no second model call.',
-      'notice.cancelled': 'Cancelled. No automatic retry was made.',
-      'notice.presetLoaded': 'Loaded the “{label}” preset ({width}×{height}, {layers} layers).',
-      'notice.rated': 'Rating saved.',
-      'notice.favorited': 'Favourite updated.',
-      'notice.deleted': 'Record deleted.',
-      'notice.rolledBack': 'Rolled back to v{n} and re-rendered.',
-      'notice.saved': 'Rendered in {seconds}s.',
-      'compose.title': '1 · Describe the picture',
-      'compose.subtitle': 'DeepSeek plans a GVL scene from your description, then genesis_engine renders it. One render at a time.',
-      'compose.promptLabel': 'Image description',
-      'compose.promptPlaceholder': 'e.g. a quiet snowy lake at dawn, layered mountain silhouettes, warm light on the horizon, deep blue shadows…',
-      'compose.promptCounter': '{count} / {max}',
-      'compose.sizeLabel': 'Frame',
-      'compose.size.horizontal': 'Wide 960×540',
-      'compose.size.square': 'Square 960×960',
-      'compose.size.compact': 'Small 800×450',
-      'compose.width': 'Width',
-      'compose.height': 'Height',
-      'compose.seed': 'Seed',
-      'compose.seedLock': 'Lock seed (manual edits lock it)',
-      'compose.ss': 'Quality (supersample)',
-      'compose.ssHint': '2× renders larger, then downsamples — slower, smoother.',
-      'compose.ss1': '1× — fast draft',
-      'compose.ss2': '2× — standard',
-      'compose.sizeHint': 'Width, height, seed and supersample override the values inside the GVL when rendering.',
-      'compose.style': 'Render style (subject-independent)',
-      'compose.styleHint': 'Applied after the scene is drawn. It changes hatching, washes, paper layers or the pixel grid — not the composition.',
-      'compose.creation': 'Creation mode (new works default to 2D painting)',
-      'compose.creation.paint2d': '2D painting (default)',
-      'compose.creation.assist3d': '3D-assisted painting',
-      'compose.creation.render3d': '3D render',
-      'compose.creationHint': '2D painting draws everything with 2D marks. 3D-assisted uses Blender only as pose/silhouette/light reference then repaints in 2D. 3D render keeps 3D figures; the background remains 2D and is labelled. Switch mode and press Render current GVL to rereender.',
-      'preview.creationMode': 'Creation mode: {mode}',
-      'preview.referenceHit': 'hit: {tags}',
-      'preview.referenceFallback': 'generic fallback (no topic hit)',
-      'preview.referenceGaps': 'No topic hit (generic method used): {kinds}',
-      'compose.fit': 'Aspect-safe fit',
-      'compose.fitOn': 'Fit on — keep proportions, letterbox, never crop',
-      'compose.fitOff': 'Fit off — old behaviour (may stretch/crop)',
-      'compose.experience': 'Reference experience',
-      'compose.experienceOn': 'Experience on — use up to 3 verified tips',
-      'compose.experienceOff': 'Experience off — baseline prompt only',
-      'compose.experienceHint': 'Whitelisted text tips from our own works/verified algorithms (palette, composition, technique). No images, paths or private history are sent; this is prompt context, not weight training.',
-      'studio.title': 'Studio',
-      'studio.promptPlaceholder': 'What shall we paint? Try “画一幅山”…',
-      'studio.generate': 'Generate',
-      'studio.generating': 'Generating…',
-      'studio.style': 'Style',
-      'studio.aspect': 'Frame',
-      'studio.wide': 'Landscape',
-      'studio.square': 'Square',
-      'studio.tall': 'Portrait',
-      'studio.save': 'Save',
-      'studio.history': 'History',
-      'studio.advanced': 'Advanced & details',
-      'studio.exampleLabel': 'Example — not your generation yet',
-      'studio.empty': 'Your picture will appear here.',
-      'studio.subtitle': 'Make the scene in your head visible.',
-      'compose.plan': 'Plan & render',
-      'compose.planning': 'Planning & rendering…',
-      'compose.planHint': 'Plans with the current DeepSeek account model ({model}) through ctx.llm.stream, then renders locally.',
-      'compose.render': 'Render current GVL',
-      'compose.rendering': 'Rendering…',
-      'compose.renderHint': 'Renders the JSON in the editor locally. No external image AI is called.',
-      'compose.busy': '{elapsed}s elapsed',
-      'presets.title': 'Or start from a verified preset',
-      'presets.subtitle': 'Eight Phase 4 scenes. Clicking loads the scene GVL into the editor; nothing is sent to a model.',
-      'presets.unavailable': 'No preset scene files were found under project-genesis/experiments/phase4.',
-      'presets.layers': '{n} layers',
-      'editor.title': '2 · GVL editor',
-      'editor.subtitle': 'Edit the scene JSON directly. Rendering saves a new revision when the spec changes.',
-      'editor.placeholder': 'Paste or load a GVL 1.0 JSON object here…',
-      'editor.format': 'Format',
-      'editor.restore': 'Restore from record',
-      'editor.valid': 'Valid JSON · {width}×{height} · {layers} layers',
-      'editor.invalid': 'Invalid JSON: {message}',
-      'editor.hint': 'seed, width, height and supersample above are applied on render.',
-      'preview.title': 'Preview',
-      'preview.emptyTitle': 'Nothing rendered yet',
-      'preview.emptyBody': 'Type a description and press “Plan & render”, or load a preset and press “Render current GVL”.',
-      'preview.workingPlan': 'DeepSeek is planning the GVL scene…',
-      'preview.workingPlanSub': 'The local engine renders it next. Usually 10–60 s.',
-      'preview.workingRender': 'genesis_engine is rendering locally…',
-      'preview.workingRenderSub': 'Long scenes can take up to 2 minutes; the exact time is recorded afterwards.',
-      'preview.workingReplan': 'DeepSeek is re-planning this record and rendering…',
-      'preview.workingReplanSub': 'This record had no GVL. A fresh plan will be rendered locally next.',
-      'preview.imageAlt': 'Genesis render: {prompt}',
-      'preview.stale': 'This attempt failed; the picture below is from the last successful render.',
-      'preview.meta': '{width}×{height} · seed {seed} · {ss}× supersample',
-      'preview.seconds': 'Render time: {seconds}s',
-      'preview.planModel': 'Planner: {model} · {seconds}s',
-      'preview.tokens': 'Planner tokens: {input} in / {output} out / {total} total',
-      'preview.noUsage': 'Token usage not reported',
-      'preview.draftTitle': 'Planning finished — draft only, not rendered yet.',
-      'preview.draftBody': 'Edit the GVL below if needed, then click “Render current GVL”. No new model call will be made.',
-      'preview.styleLabel': 'Render style: {style}',
-      'preview.references': 'Reference experience used (max 3)',
-      'preview.noReferences': 'Reference experience: off / none used — baseline prompt.',
-      'preview.referenceItem': '[{kind}] {title} · {id}',
-      'preview.reasoning': '{n} reasoning chars',
-      'preview.suggestionApplied': 'Auto suggestion applied: {n} suspicious post value(s) corrected; the original plan version is kept — restore it to undo.',
-      'preview.structureUnmet': 'Structure not met: {issues}. No automatic retry or extra model call was made.',
-      'preview.manual': 'Not planned by a model — preset or manual GVL.',
-      'preview.created': 'Created {date}',
-      'preview.updated': 'Updated {date}',
-      'preview.errorStage': 'Failed at stage: {stage}',
-      'preview.imageFailed': 'Image failed to load',
-      'stage.plan': 'planner',
-      'stage.validate': 'GVL validation',
-      'stage.render': 'local render',
-      'actions.favorite': 'Favourite',
-      'actions.unfavorite': 'Remove favourite',
-      'actions.rerender': 'Re-render locally (same GVL + seed)',
-      'actions.retryRender': 'Re-render locally (no model call)',
-      'actions.retryPlanCost': 'Re-plan with DeepSeek (uses quota)',
-      'actions.retryPlanConfirm': 'This will call DeepSeek again for planning and may consume quota. Continue?',
-      'actions.legacyPaidConfirm': 'This scene used to be generated for free by the local landscape route. The new scope would use DeepSeek planning (uses quota). Continue? Cancel makes zero model calls.',
-      'actions.cancel': 'Cancel',
-      'actions.retry': 'Retry',
-      'actions.retryPlan': 'Retry planning',
-      'actions.delete': 'Delete',
-      'actions.deleteConfirm': 'Delete this record and its PNG? This cannot be undone.',
-      'actions.exportPng': 'Export PNG',
-      'actions.exportGvl': 'Export GVL',
-      'actions.rollbackConfirm': 'Restore v{n} and re-render? The current GVL stays in the revision list.',
-      'rating.title': 'Rating',
-      'rating.hint': '0–100, saved per record. It does not affect generation.',
-      'rating.save': 'Save rating',
-      'rating.invalid': 'Rating must be a whole number from 0 to 100.',
-      'versions.title': 'Revisions',
-      'versions.hint': 'Every changed GVL is kept. Restoring a revision re-renders the saved spec.',
-      'versions.current': 'current',
-      'versions.restore': 'Restore & re-render',
-      'versions.reason.initial': 'first render',
-      'versions.reason.preset': 'preset loaded',
-      'versions.reason.plan': 'planned by model',
-      'versions.reason.edit': 'edited',
-      'versions.reason.rollback': 'rollback → v{n}',
-      'versions.reason.retry': 'retry',
-      'versions.reason.suggestion': 'auto suggestion applied',
-      'versions.meta': '{width}×{height} · {layers} layers · {date}',
-      'history.title': 'History',
-      'history.count': '{count} records',
-      'history.emptyTitle': 'No history yet',
-      'history.emptyBody': 'Finished renders, failed attempts and their revisions appear here.',
-      'history.failed': 'failed',
-      'history.done': 'done',
-      'history.rating': 'score {value}',
-      'history.error': 'Failed: {message}',
-      'error.prefix': 'Something went wrong: {message}',
-      'error.promptRequired': 'Please describe the image first.',
-      'error.promptTooLong': 'The description is too long ({count}/{max} characters).',
-      'error.editorJson': 'The editor does not contain valid JSON: {message}',
-      'error.seed': 'seed must be a whole number from 0 to 2147483647.',
-      'error.size': 'Width and height must be whole numbers from 64 to 1536.',
-      'error.ss': 'Quality (supersample) must be 1 or 2.',
-      'footer.unimplementedTitle': 'Not implemented in this version',
-      'footer.unimplemented': 'Pixel-level inpainting · intelligent recomposition for a new aspect ratio · pausing / resuming a render · batch generation. The width and height fields only change the canvas size; they do not re-compose the scene.',
-      'footer.cost': 'Only planner tokens and render seconds are recorded. No cost is invented; DeepSeek account usage is shown by the account panel.',
-      'footer.data': 'Data: {dir}',
-    }
+    const en = Object.freeze({
+      "_lang": "en",
+      "nav": "Genesis Studio",
+      "loading": "Opening Genesis Studio…",
+      "retry": "Retry",
+      "app.eyebrow": "DEEPSEEK HARNESS · GENERATIVE VISUAL LAB",
+      "app.title": "Genesis Studio",
+      "app.subtitle": "Describe an image. DeepSeek plans a scene in GVL and the local engine renders it.",
+      "badge.gvl": "GVL 1.0",
+      "badge.engine": "NumPy + Pillow · local rendering",
+      "badge.engineOff": "Renderer unavailable",
+      "badge.planner": "Planner · {model}",
+      "badge.noLlm": "No model service",
+      "notice.llmOff": "Prompt planning is unavailable. Presets and edited GVL still work locally.",
+      "notice.engineOff": "The Python renderer is unavailable ({probe}). Check your Python path and plugin settings.",
+      "notice.stateCorrupt": "History could not be read. Starting fresh. The original is in {file}.",
+      "notice.planned": "Planned and rendered in {seconds}s.",
+      "notice.plannedDraft": "Plan ready. Rendering locally without another model call.",
+      "notice.cancelled": "Cancelled. No automatic retry.",
+      "notice.presetLoaded": "Loaded {label} ({width}×{height}, {layers} layers).",
+      "notice.rated": "Rating saved.",
+      "notice.favorited": "Favorites updated.",
+      "notice.deleted": "Record deleted.",
+      "notice.rolledBack": "Restored and rendered v{n}.",
+      "notice.saved": "Rendered in {seconds}s.",
+      "compose.title": "1 · Describe your image",
+      "compose.subtitle": "DeepSeek plans the scene. The local engine renders one image at a time.",
+      "compose.promptLabel": "Image description",
+      "compose.promptPlaceholder": "A quiet lake at dawn, snowy peaks, amber light and deep blue shadows…",
+      "compose.promptCounter": "{count} / {max}",
+      "compose.sizeLabel": "Frame",
+      "compose.size.horizontal": "Wide 960×540",
+      "compose.size.square": "Square 960×960",
+      "compose.size.compact": "Small 800×450",
+      "compose.width": "Width",
+      "compose.height": "Height",
+      "compose.seed": "Seed",
+      "compose.seedLock": "Lock seed (editing locks it)",
+      "compose.ss": "Quality (supersampling)",
+      "compose.ssHint": "2× renders at double size and scales down for smoother edges. It takes longer.",
+      "compose.ss1": "1× · Fast draft",
+      "compose.ss2": "2× · Standard",
+      "compose.sizeHint": "These settings override the scene’s width, height, seed and sampling.",
+      "compose.style": "Render style",
+      "compose.styleHint": "The style changes marks and textures after rendering while keeping the composition.",
+      "compose.creation": "Creation mode",
+      "compose.creation.paint2d": "2D painting (default)",
+      "compose.creation.assist3d": "3D-assisted painting",
+      "compose.creation.render3d": "3D render",
+      "compose.creationHint": "Use 2D brushwork, draw over Blender pose and lighting guides, or render 3D figures against a 2D background. Render the current GVL after switching.",
+      "preview.creationMode": "Mode · {mode}",
+      "preview.referenceHit": "Matched {tags}",
+      "preview.referenceFallback": "General tips",
+      "preview.referenceGaps": "No matching topic. Using {kinds}.",
+      "compose.fit": "Preserve proportions",
+      "compose.fitOn": "Fit without cropping",
+      "compose.fitOff": "Allow stretching or cropping",
+      "compose.experience": "Reference tips",
+      "compose.experienceOn": "Use up to three verified tips",
+      "compose.experienceOff": "Use the prompt alone",
+      "compose.experienceHint": "Adds selected text tips on palette, composition and technique to the prompt. Excludes images, file paths and private history.",
+      "studio.title": "Studio",
+      "studio.promptPlaceholder": "What would you like to draw? Try “Mountains at dawn”.",
+      "studio.generate": "Generate",
+      "studio.generating": "Generating…",
+      "studio.style": "Style",
+      "studio.aspect": "Frame",
+      "studio.wide": "Landscape",
+      "studio.square": "Square",
+      "studio.tall": "Portrait",
+      "studio.save": "Save",
+      "studio.history": "History",
+      "studio.advanced": "Advanced & details",
+      "studio.exampleLabel": "Example · Your work will appear here",
+      "studio.empty": "Your picture will appear here.",
+      "studio.subtitle": "Turn the scene in your head into a picture.",
+      "compose.plan": "Plan & render",
+      "compose.planning": "Planning & rendering…",
+      "compose.planHint": "Plans with your DeepSeek account ({model}), then renders locally.",
+      "compose.render": "Render current GVL",
+      "compose.rendering": "Rendering…",
+      "compose.renderHint": "Render the editor’s JSON locally without a model call.",
+      "compose.busy": "{elapsed}s elapsed",
+      "presets.title": "Start with a preset",
+      "presets.subtitle": "Load one of eight scenes locally into the GVL editor.",
+      "presets.unavailable": "No presets in project-genesis/experiments/phase4.",
+      "presets.layers": "{n} layers",
+      "editor.title": "2 · GVL editor",
+      "editor.subtitle": "Editing a scene and rendering it saves a revision.",
+      "editor.placeholder": "Paste or load GVL JSON…",
+      "editor.format": "Format",
+      "editor.restore": "Restore from history",
+      "editor.valid": "Valid JSON · {width}×{height} · {layers} layers",
+      "editor.invalid": "Invalid JSON · {message}",
+      "editor.hint": "The settings above apply when rendering.",
+      "preview.title": "Preview",
+      "preview.emptyTitle": "No renders yet",
+      "preview.emptyBody": "Describe a scene and select Plan & render or load a preset and render its GVL.",
+      "preview.workingPlan": "DeepSeek is planning the scene…",
+      "preview.workingPlanSub": "Local rendering usually takes 10–60 seconds.",
+      "preview.workingRender": "Rendering locally…",
+      "preview.workingRenderSub": "Complex scenes may take up to two minutes.",
+      "preview.workingReplan": "DeepSeek is planning again…",
+      "preview.workingReplanSub": "No GVL was saved. A new plan will be rendered locally.",
+      "preview.imageAlt": "Genesis render · {prompt}",
+      "preview.stale": "Failed. Showing the last successful render.",
+      "preview.meta": "{width}×{height} · seed {seed} · {ss}×",
+      "preview.seconds": "Render time · {seconds}s",
+      "preview.planModel": "Planner · {model} · {seconds}s",
+      "preview.tokens": "Tokens · {input} in / {output} out / {total} total",
+      "preview.noUsage": "Token count unavailable",
+      "preview.draftTitle": "Draft ready. Awaiting rendering.",
+      "preview.draftBody": "Edit the GVL and render locally without calling the model again.",
+      "preview.styleLabel": "Style · {style}",
+      "preview.references": "Reference tips used (up to 3)",
+      "preview.noReferences": "No reference tips used",
+      "preview.referenceItem": "[{kind}] {title} · {id}",
+      "preview.reasoning": "{n} reasoning characters",
+      "preview.suggestionApplied": "Adjusted {n} post-processing values. The original revision is available.",
+      "preview.structureUnmet": "Structure check failed · {issues}. No automatic retry.",
+      "preview.manual": "Preset or manual GVL",
+      "preview.created": "Created {date}",
+      "preview.updated": "Updated {date}",
+      "preview.errorStage": "Failed at {stage}",
+      "preview.imageFailed": "Could not load image",
+      "stage.plan": "Planner",
+      "stage.validate": "GVL validation",
+      "stage.render": "Local render",
+      "actions.favorite": "Favorite",
+      "actions.unfavorite": "Remove favorite",
+      "actions.rerender": "Re-render locally with the same seed",
+      "actions.retryRender": "Re-render locally without a model call",
+      "actions.retryPlanCost": "Re-plan with DeepSeek (uses quota)",
+      "actions.retryPlanConfirm": "Planning again may use your DeepSeek quota. Continue?",
+      "actions.legacyPaidConfirm": "This previously local scene now requires DeepSeek planning and uses quota. Continue? Cancel to avoid a model call.",
+      "actions.cancel": "Cancel",
+      "actions.retry": "Retry",
+      "actions.retryPlan": "Retry planning",
+      "actions.delete": "Delete",
+      "actions.deleteConfirm": "Permanently delete this record and its PNG?",
+      "actions.exportPng": "Export PNG",
+      "actions.exportGvl": "Export GVL",
+      "actions.rollbackConfirm": "Restore v{n} and render it? The current GVL stays in history.",
+      "rating.title": "Rating",
+      "rating.hint": "0–100 per record. Does not affect generation.",
+      "rating.save": "Save rating",
+      "rating.invalid": "Use an integer from 0 to 100.",
+      "versions.title": "Revisions",
+      "versions.hint": "Restoring a saved GVL renders it again.",
+      "versions.current": "current",
+      "versions.restore": "Restore & render",
+      "versions.reason.initial": "first render",
+      "versions.reason.preset": "preset loaded",
+      "versions.reason.plan": "model plan",
+      "versions.reason.edit": "edited",
+      "versions.reason.rollback": "restored v{n}",
+      "versions.reason.retry": "retry",
+      "versions.reason.suggestion": "auto correction",
+      "versions.meta": "{width}×{height} · {layers} layers · {date}",
+      "history.title": "History",
+      "history.count": "{count} records",
+      "history.emptyTitle": "No history yet",
+      "history.emptyBody": "Renders, failed attempts and revisions appear here.",
+      "history.failed": "failed",
+      "history.done": "done",
+      "history.rating": "score {value}",
+      "history.error": "Failed · {message}",
+      "error.prefix": "Error · {message}",
+      "error.promptRequired": "Describe your image first.",
+      "error.promptTooLong": "Description too long ({count}/{max}).",
+      "error.editorJson": "Invalid JSON in editor · {message}",
+      "error.seed": "Use a seed from 0 to 2147483647.",
+      "error.size": "Use whole dimensions from 64 to 1536.",
+      "error.ss": "Choose 1× or 2× sampling.",
+      "footer.unimplementedTitle": "Unavailable in this version",
+      "footer.unimplemented": "Pixel inpainting, automatic recomposition, pause and resume, and batch generation are unavailable.",
+      "footer.cost": "See your DeepSeek account for charges. The studio records token counts and render times.",
+      "footer.data": "Data · {dir}",
+      "voice.start": "Voice input",
+      "voice.hint": "Press to request microphone access. Local transcription never submits the prompt.",
+      "voice.checking": "Checking local Mandarin recognition…",
+      "voice.recording": "Recording",
+      "voice.stop": "Stop & transcribe",
+      "voice.cancel": "Cancel",
+      "voice.transcribing": "Transcribing locally…",
+      "voice.preview": "Review before inserting",
+      "voice.insert": "Insert at selection",
+      "voice.discard": "Discard transcript",
+      "voice.dismiss": "Dismiss",
+      "voice.inserted": "Inserted {count} characters. Nothing submitted or generated.",
+      "voice.discarded": "Discarded. Original text kept.",
+      "voice.cancelled": "Cancelled. Original text kept.",
+      "voice.switched": "View changed. Voice cancelled. Text kept.",
+      "voice.tooLong": "Over {max} characters. Shorten the text before inserting.",
+      "voice.noService": "Voice unavailable. You can still type.",
+      "voice.noProvider": "Local Mandarin recognition unavailable. Recording did not start.",
+      "voice.notLocal": "Local recognition required. Cloud fallback is disabled.",
+      "voice.noZh": "Mandarin unavailable. No recording started.",
+      "voice.notReady": "Local recognition is not ready ({phase}). No recording or download.",
+      "voice.permission": "Microphone permission denied. No recording started.",
+      "voice.noDevice": "No microphone available. You can type.",
+      "voice.capture": "Recording failed. Text kept.",
+      "voice.tooLarge": "Recording too large. No transcription.",
+      "voice.empty": "No speech detected. Text kept.",
+      "voice.failed": "Transcription failed. Text kept.",
+      "voice.disconnected": "Voice connection lost. Text kept.",
+      "voice.limited": "Stopped at {seconds}s.",
+      "voice.localNote": "Local only · sensevoice-local · Mandarin",
+      "voice.count": "{count} characters",
+      "language.label": "Language",
+      "language.en": "English",
+      "language.zh": "Chinese (Simplified)",
+      "language.es": "Spanish",
+      "language.fr": "French",
+      "language.hi": "Hindi",
+      "language.error": "Could not load language. Using English.",
+      "style.none": "Original",
+      "style.woodcut": "Woodcut",
+      "style.ink": "Ink wash",
+      "style.papercut": "Papercut",
+      "style.pixel": "Pixel art",
+      "style.scifi": "Sci-fi concept",
+      "style.abstract": "Abstract",
+      "style.watercolor": "Watercolor",
+      "style.oil": "Impasto oil",
+      "style.cel": "Cel comic",
+      "style.minimal": "Minimal flat",
+      "preset.watch": "Steel watch",
+      "preset.glass": "Glass of water",
+      "preset.sunset": "Sunset at sea",
+      "preset.forest": "Misty forest",
+      "preset.rain_city": "Rainy city",
+      "preset.sports_car": "Sports car",
+      "preset.snow_lake": "Snowy lake",
+      "preset.interior": "Interior"
+    })
 
-    const zh = {
-      _lang: 'zh',
-      nav: 'Genesis 画室',
-      loading: '正在打开 Genesis Studio…',
-      retry: '重试',
-      'app.eyebrow': 'DEEPSEEK HARNESS · GENERATIVE VISUAL LAB',
-      'app.title': 'Genesis Studio',
-      'app.subtitle': '写下画面，DeepSeek 规划 GVL，自研 numpy + Pillow 引擎在本机真实渲染。',
-      'badge.gvl': 'GVL 1.0',
-      'badge.engine': 'numpy + Pillow · 本地渲染',
-      'badge.engineOff': '渲染器不可用',
-      'badge.planner': '规划：{model}',
-      'badge.noLlm': '无 LLM 服务',
-      'notice.llmOff': '当前没有可用的 LLM 服务，自然语言规划已关闭；预设与手写 GVL 仍可本地渲染。',
-      'notice.engineOff': 'Python 渲染器未就绪（{probe}）。请检查运行时路径或插件配置；渲染会给出明确错误。',
-      'notice.stateCorrupt': '历史状态读取失败，已用空历史启动；旧文件保留为 {file}。',
-      'notice.planned': '已规划并在 {seconds} 秒内渲染完成。',
-      'notice.plannedDraft': '规划完成；马上在本机渲染（不会再次调用模型）。',
-      'notice.cancelled': '已取消；没有自动重试。',
-      'notice.presetLoaded': '已载入「{label}」预设（{width}×{height}，{layers} 层）。',
-      'notice.rated': '评分已保存。',
-      'notice.favorited': '收藏已更新。',
-      'notice.deleted': '记录已删除。',
-      'notice.rolledBack': '已回滚到 v{n} 并重新渲染。',
-      'notice.saved': '渲染完成，用时 {seconds} 秒。',
-      'compose.title': '1 · 描述画面',
-      'compose.subtitle': 'DeepSeek 先把描述规划成 GVL 场景，再由 genesis_engine 本地渲染。同一时间只渲染一张。',
-      'compose.promptLabel': '画面描述',
-      'compose.promptPlaceholder': '例如：清晨安静的雪湖，层叠的山影，地平线上一抹暖光，深蓝的阴影……',
-      'compose.promptCounter': '{count} / {max}',
-      'compose.sizeLabel': '画幅',
-      'compose.size.horizontal': '横 960×540',
-      'compose.size.square': '方 960×960',
-      'compose.size.compact': '小 800×450',
-      'compose.width': '宽',
-      'compose.height': '高',
-      'compose.seed': 'seed',
-      'compose.seedLock': '锁定 seed（手改即锁定）',
-      'compose.ss': '质量（supersample）',
-      'compose.ssHint': '2× 先放大渲染再缩小——更慢、更细腻。',
-      'compose.ss1': '1× — 快速草稿',
-      'compose.ss2': '2× — 标准',
-      'compose.sizeHint': '渲染时，宽、高、seed、supersample 会覆盖 GVL 里的对应值。',
-      'compose.style': '渲染画风（独立于题材）',
-      'compose.styleHint': '在场景画完后应用：改变排线、晕染、纸层或像素网格，不改构图。',
-      'compose.creation': '创作模式（新作默认二维绘画）',
-      'compose.creation.paint2d': '二维绘画（默认）',
-      'compose.creation.assist3d': '三维辅助绘画',
-      'compose.creation.render3d': '三维渲染',
-      'compose.creationHint': '二维绘画：全部用二维笔触绘制；三维辅助绘画：Blender只作姿态/轮廓/明暗参考，最终二维重绘；三维渲染：人物3D，背景仍二维并明确标注。切换模式后点“渲染当前GVL”重渲。',
-      'preview.creationMode': '创作模式：{mode}',
-      'preview.referenceHit': '命中：{tags}',
-      'preview.referenceFallback': '通用兜底（未命中题材）',
-      'preview.referenceGaps': '未命中的类别（使用通用方法）：{kinds}',
-      'compose.fit': '等比适配',
-      'compose.fitOn': '开 — 保持比例、留边、不裁切',
-      'compose.fitOff': '关 — 旧行为（可能拉伸/裁切）',
-      'compose.experience': '参考经验',
-      'compose.experienceOn': '开 — 最多取 3 条已核实经验',
-      'compose.experienceOff': '关 — 仅基线提示词',
-      'compose.experienceHint': '只从自创作品/已核实技法里选文字提示（调色、构图、技法）；不传图片、路径或私人历史；这是提示上下文，不是改权重。',
-      'studio.title': '画室',
-      'studio.promptPlaceholder': '画什么？试试「画一幅山」…',
-      'studio.generate': '生成',
-      'studio.generating': '生成中…',
-      'studio.style': '画风',
-      'studio.aspect': '比例',
-      'studio.wide': '横',
-      'studio.square': '方',
-      'studio.tall': '竖',
-      'studio.save': '保存',
-      'studio.history': '历史',
-      'studio.advanced': '高级设置与详情',
-      'studio.exampleLabel': '示例 · 还不是你的作品',
-      'studio.empty': '你的画会出现在这里。',
-      'studio.subtitle': '把脑海里的一幕，画成一张图。',
-      'compose.plan': '规划并渲染',
-      'compose.planning': '正在规划并渲染…',
-      'compose.planHint': '通过 ctx.llm.stream 调用当前 DeepSeek 账号模型（{model}）规划，再本地渲染。',
-      'compose.render': '渲染当前 GVL',
-      'compose.rendering': '正在渲染…',
-      'compose.renderHint': '渲染编辑器里的 JSON。全程在本机完成，不调用外部图像 AI。',
-      'compose.busy': '已用 {elapsed} 秒',
-      'presets.title': '或从已验证的预设开始',
-      'presets.subtitle': '8 个 Phase 4 场景。点击只把场景 GVL 载入编辑器，不会调用模型。',
-      'presets.unavailable': '在 project-genesis/experiments/phase4 下没有找到预设场景文件。',
-      'presets.layers': '{n} 层',
-      'editor.title': '2 · GVL 编辑器',
-      'editor.subtitle': '直接编辑场景 JSON。规格发生变化时，渲染会保存一个新版本。',
-      'editor.placeholder': '在这里粘贴或载入一个 GVL 1.0 JSON 对象…',
-      'editor.format': '格式化',
-      'editor.restore': '从记录还原',
-      'editor.valid': 'JSON 有效 · {width}×{height} · {layers} 层',
-      'editor.invalid': 'JSON 无效：{message}',
-      'editor.hint': '上方的 seed、宽、高、supersample 会在渲染时生效。',
-      'preview.title': '预览',
-      'preview.emptyTitle': '还没有渲染结果',
-      'preview.emptyBody': '写下描述并点「规划并渲染」，或载入预设后点「渲染当前 GVL」。',
-      'preview.workingPlan': 'DeepSeek 正在规划 GVL 场景…',
-      'preview.workingPlanSub': '随后由本地引擎渲染；通常需要 10–60 秒。',
-      'preview.workingRender': 'genesis_engine 正在本地渲染…',
-      'preview.workingRenderSub': '复杂场景最长可能需要 2 分钟；完成后会记录精确秒数。',
-      'preview.workingReplan': 'DeepSeek 正在重新规划并渲染这条记录…',
-      'preview.workingReplanSub': '这条记录此前没有 GVL；重新规划后会立即在本地渲染。',
-      'preview.imageAlt': 'Genesis 渲染图：{prompt}',
-      'preview.stale': '这次渲染失败了；下方图片来自上一次成功的渲染。',
-      'preview.meta': '{width}×{height} · seed {seed} · {ss}× supersample',
-      'preview.seconds': '渲染秒数：{seconds}s',
-      'preview.planModel': '规划：{model} · {seconds}s',
-      'preview.tokens': '规划 token：输入 {input} / 输出 {output} / 合计 {total}',
-      'preview.noUsage': '模型未返回 token usage',
-      'preview.draftTitle': '规划完成——只是草稿，尚未渲染。',
-      'preview.draftBody': '如需修改，编辑下方 GVL 后点「渲染当前 GVL」；不会再次调用模型。',
-      'preview.styleLabel': '渲染画风：{style}',
-      'preview.references': '使用的参考经验（最多 3 条）',
-      'preview.noReferences': '参考经验：关闭 / 未使用 — 基线提示词。',
-      'preview.referenceItem': '[{kind}] {title} · {id}',
-      'preview.reasoning': '推理 {n} 字',
-      'preview.suggestionApplied': '已应用自动建议：修正 {n} 个可疑后处理值；原规划版本保留在版本列表，可回滚撤销。',
-      'preview.structureUnmet': '结构未满足：{issues}。未自动重试或额外调用模型。',
-      'preview.manual': '未使用模型规划——预设或手动 GVL。',
-      'preview.created': '创建于 {date}',
-      'preview.updated': '更新于 {date}',
-      'preview.errorStage': '失败阶段：{stage}',
-      'preview.imageFailed': '图片加载失败',
-      'stage.plan': '规划阶段',
-      'stage.validate': 'GVL 校验',
-      'stage.render': '本地渲染',
-      'actions.favorite': '收藏',
-      'actions.unfavorite': '取消收藏',
-      'actions.rerender': '本机重渲（同 GVL + seed）',
-      'actions.retryRender': '本机重渲（不调用模型）',
-      'actions.retryPlanCost': '重新调用 DeepSeek 规划（消耗额度）',
-      'actions.retryPlanConfirm': '这会再次调用 DeepSeek 规划，可能消耗额度。继续？',
-      'actions.legacyPaidConfirm': '这句画面以前可以由本地风景路线免费生成，但新内容范围会改用 DeepSeek 规划（会消耗额度）。确认继续？点“取消”不会调用模型。',
-      'actions.cancel': '取消',
-      'actions.retry': '重试',
-      'actions.retryPlan': '重试规划',
-      'actions.delete': '删除',
-      'actions.deleteConfirm': '删除这条记录及其 PNG？此操作不可撤销。',
-      'actions.exportPng': '导出 PNG',
-      'actions.exportGvl': '导出 GVL',
-      'actions.rollbackConfirm': '回滚到 v{n} 并重新渲染？当前 GVL 仍保留在版本列表中。',
-      'rating.title': '评分',
-      'rating.hint': '0–100，按记录保存，不影响生成。',
-      'rating.save': '保存评分',
-      'rating.invalid': '评分必须是 0 到 100 的整数。',
-      'versions.title': '版本',
-      'versions.hint': '每次 GVL 变化都会留存。回滚会用已保存的规格重新渲染。',
-      'versions.current': '当前',
-      'versions.restore': '回滚并重新渲染',
-      'versions.reason.initial': '首次渲染',
-      'versions.reason.preset': '载入预设',
-      'versions.reason.plan': '模型规划',
-      'versions.reason.edit': '编辑',
-      'versions.reason.rollback': '回滚 → v{n}',
-      'versions.reason.retry': '重试',
-      'versions.reason.suggestion': '应用自动建议',
-      'versions.meta': '{width}×{height} · {layers} 层 · {date}',
-      'history.title': '历史',
-      'history.count': '{count} 条记录',
-      'history.emptyTitle': '还没有历史',
-      'history.emptyBody': '完成的渲染、失败的尝试及其版本会出现在这里。',
-      'history.failed': '失败',
-      'history.done': '完成',
-      'history.rating': '评分 {value}',
-      'history.error': '失败：{message}',
-      'error.prefix': '出了点问题：{message}',
-      'error.promptRequired': '请先填写画面描述。',
-      'error.promptTooLong': '画面描述过长（{count}/{max} 字符）。',
-      'error.editorJson': '编辑器里的内容不是合法 JSON：{message}',
-      'error.seed': 'seed 必须是 0 到 2147483647 的整数。',
-      'error.size': '宽和高必须是 64 到 1536 的整数。',
-      'error.ss': '质量（supersample）只能是 1 或 2。',
-      'footer.unimplementedTitle': '本版本未实现',
-      'footer.unimplemented': '像素级局部重绘（inpainting）· 任意宽高比的智能重构图 · 渲染暂停/续跑 · 批量生成。宽/高只改变画布尺寸，不会自动重新构图。',
-      'footer.cost': '只记录规划 token 与渲染秒数，不估算费用；DeepSeek 账号用量以账户面板为准。',
-      'footer.data': '数据目录：{dir}',
-    }
 
     const CSS = `
+.gs_language { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-inline-start: auto; color: inherit; }
+.gs_language select { max-width: 100%; font: inherit; padding: 5px 9px; border-radius: 8px; background: var(--dsw-alias-bg-layer-1, #222); color: var(--dsw-alias-label-primary, white); border: 1px solid var(--dsw-alias-border-l1, #888); }
+.gs_language select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gs_topbar:has(.gs_language) { flex-wrap: wrap; gap: 12px; }
+@media(max-width: 620px) { .gs_language { margin-inline-start: 0; } .gs_titleWrap { flex-basis: 100%; } }
 .gs_page {
   box-sizing: border-box; width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto;
   padding: calc(24px + var(--dsh-frame-top-clearance, 0px)) 24px 40px calc(24px + var(--dsh-frame-leading-clearance, 0px));
@@ -531,7 +414,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
 }
 @media (prefers-reduced-motion: reduce) { .gs_spinner { animation: none; } }
 
-/* ── Round 3 · 画室 simplified first screen (dark, single canvas) ── */
+/* ── Round 3 · Studio simplified first screen (dark, single canvas) ── */
 .gs_page.gs_simplePage {
   background: #0d0e11;
   color: #ede8dc;
@@ -735,52 +618,6 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
 
 
 
-    Object.assign(en, {
-      'voice.start': 'Voice input', 'voice.hint': 'Mic is requested only after you press. Local only. It never submits or generates.',
-      'voice.checking': 'Checking local Chinese recognizer…', 'voice.recording': 'Recording', 'voice.stop': 'Stop & transcribe',
-      'voice.cancel': 'Cancel', 'voice.transcribing': 'Transcribing locally…', 'voice.preview': 'Transcript preview (not inserted)',
-      'voice.insert': 'Insert at caret / selection', 'voice.discard': 'Discard transcript', 'voice.dismiss': 'Dismiss',
-      'voice.inserted': 'Inserted {count} characters. Original text kept; nothing was submitted, rewritten or generated.',
-      'voice.discarded': 'Discarded. Original text unchanged.', 'voice.cancelled': 'Cancelled. Original text unchanged.',
-      'voice.switched': 'Switched context; voice was cancelled. Original text unchanged.',
-      'voice.tooLong': 'Insertion would exceed {max} characters. Nothing inserted; edit the text and retry.',
-      'voice.noService': 'The official voice service is unavailable. Original text unchanged; you can keep typing.',
-      'voice.noProvider': 'No local sensevoice-local Chinese recognizer (host-local) was found. No recording started; you can keep typing.',
-      'voice.notLocal': 'sensevoice-local is not host-local. Refused; no cloud fallback. You can keep typing.',
-      'voice.noZh': 'sensevoice-local does not advertise Chinese (zh). No recording started.',
-      'voice.notReady': 'Local sensevoice-local is not ready ({phase}). No recording, no download; you can keep typing.',
-      'voice.permission': 'Microphone permission was not granted. No recording; you can keep typing.',
-      'voice.noDevice': 'No usable microphone was found. You can keep typing.',
-      'voice.capture': 'Microphone capture failed. Original text unchanged; you can keep typing.',
-      'voice.tooLarge': 'The recording exceeds the service limit. Nothing transcribed; original text unchanged.',
-      'voice.empty': 'No text was recognized. Original text unchanged.', 'voice.failed': 'Transcription failed. Original text unchanged; you can keep typing.',
-      'voice.disconnected': 'The voice connection was interrupted. Original text unchanged; you can keep typing.',
-      'voice.limited': 'Reached the {seconds}s limit and stopped automatically.',
-      'voice.localNote': 'Local only · sensevoice-local · zh', 'voice.count': '{count} characters',
-    })
-    Object.assign(zh, {
-      'voice.start': '语音输入', 'voice.hint': '点按后才申请麦克风；仅本机转写，不会提交或出图。',
-      'voice.checking': '正在检查本机中文识别器…', 'voice.recording': '正在录音', 'voice.stop': '停止并转写',
-      'voice.cancel': '取消', 'voice.transcribing': '本机转写中…', 'voice.preview': '转写预览（尚未插入）',
-      'voice.insert': '插入到光标/选区', 'voice.discard': '放弃转写', 'voice.dismiss': '关闭提示',
-      'voice.inserted': '已插入 {count} 字。原文保留，未提交、未扩写、未出图。',
-      'voice.discarded': '已放弃，原文未改。', 'voice.cancelled': '已取消，原文未改。',
-      'voice.switched': '已切换，语音取消，原文未改。',
-      'voice.tooLong': '插入后会超过 {max} 字上限，未插入；可缩短文字后再试。',
-      'voice.noService': '官方语音服务当前不可用。原文未改，仍可继续打字。',
-      'voice.noProvider': '未找到本机 sensevoice-local 中文识别器（host-local）。未录音，仍可打字。',
-      'voice.notLocal': 'sensevoice-local 不在本机（host-local），已拒绝使用，不会转用云端。仍可打字。',
-      'voice.noZh': 'sensevoice-local 未声明支持中文（zh）。未录音。',
-      'voice.notReady': '本机 sensevoice-local 尚未就绪（{phase}）。未录音、不会下载，仍可打字。',
-      'voice.permission': '未获得麦克风权限。未录音，仍可继续打字。',
-      'voice.noDevice': '找不到可用麦克风，仍可继续打字。',
-      'voice.capture': '麦克风采集失败。原文未改，仍可继续打字。',
-      'voice.tooLarge': '录音超过服务上限，未转写；原文未改。',
-      'voice.empty': '没有识别到文字，原文未改。', 'voice.failed': '转写失败。原文未改，仍可继续打字。',
-      'voice.disconnected': '语音连接中断。原文未改，仍可继续打字。',
-      'voice.limited': '已达最长 {seconds} 秒，已自动停止。',
-      'voice.localNote': '仅本机 · sensevoice-local · 中文', 'voice.count': '{count} 字',
-    })
 
 
     function translate(t, key, vars) {
@@ -800,11 +637,11 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
       try { return JSON.stringify(value, null, 2) } catch { return '' }
     }
 
-    function fmtDate(value) {
+    function fmtDate(value, locale) {
       const date = new Date(value)
       if (Number.isNaN(date.getTime())) return String(value ?? '')
       try {
-        return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date)
+        return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date)
       } catch {
         return date.toLocaleString()
       }
@@ -1125,9 +962,78 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
       return { start, stop: finish, cancel, discard, complete, notice, clearNotice, dispose, getState: () => state }
     }
 
+    const choices = ['en', 'zh', 'hi', 'es', 'fr']
+    const preference = 'genesis.studio.language.v1'
+    const catalogs = new Map([['en', en]])
+    function savedLanguage() {
+      try {
+        const id = window.localStorage?.getItem(preference)
+        if (choices.includes(id)) return id
+      } catch { /* Storage may be disabled. */ }
+      return 'en'
+    }
+
     function GenesisPage(props) {
-      const T = (key, vars) => translate(props.t, key, vars)
-      const language = T('_lang') === 'en' ? 'en' : 'zh'
+      const [choice, setChoice] = useState(savedLanguage)
+      const [messages, setMessages] = useState(() => catalogs.get(choice) || en)
+      const [languageError, setLanguageError] = useState(false)
+      const language = messages._lang
+      const T = (key, vars) => translate((id) => messages[id], key, vars)
+      const itemName = (item, prefix = 'style') => messages[prefix + '.' + item.id] || item.labelEn || item.id
+
+      useEffect(() => {
+        let live = true
+        const controller = new AbortController()
+        function activate(pack) {
+          if (!live) return
+          setMessages(pack)
+          try { window.localStorage?.setItem(preference, pack._lang) } catch { /* Session only. */ }
+        }
+        if (catalogs.has(choice)) {
+          activate(catalogs.get(choice))
+        } else {
+          callHost({ action: 'language', id: choice }, controller.signal).then((pack) => {
+            if (!live) return
+            if (pack?._lang !== choice || Object.keys(en).some((key) => typeof pack[key] !== 'string' || !pack[key].trim())) {
+              throw new Error('Incomplete language pack')
+            }
+            catalogs.set(choice, Object.freeze(pack))
+            activate(pack)
+          }).catch(() => {
+            if (!live) return
+            setLanguageError(true)
+            setChoice('en')
+            activate(en)
+          })
+        }
+        return () => { live = false; controller.abort() }
+      }, [choice])
+
+      function languageName(code) {
+        const translated = T('language.' + code)
+        try {
+          const native = new Intl.DisplayNames([code], { type: 'language' }).of(code === 'zh' ? 'zh-Hans' : code)
+          if (native && native.toLowerCase() !== translated.toLowerCase()) return native + ' · ' + translated
+        } catch { /* Older hosts may not provide Intl.DisplayNames. */ }
+        return translated
+      }
+
+      function languageMenu() {
+        return h('label', { className: 'gs_language' },
+          T('language.label'),
+          h('select', {
+            value: choice, 'aria-label': T('language.label'), 'data-language': true,
+            'aria-busy': choice !== language,
+            onChange: (event) => {
+              const next = event.target.value
+              if (choices.includes(next)) {
+                setLanguageError(false)
+                setChoice(next)
+              }
+            },
+          }, choices.map((code) => h('option', { key: code, value: code, lang: code }, languageName(code)))),
+          languageError ? h('span', { role: 'status' }, T('language.error')) : null)
+      }
       const pageRef = useRef(null)
 
       const [boot, setBoot] = useState(null)
@@ -1162,7 +1068,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
       useEffect(() => {
         const c = voiceRef.current
         if (c && c.getState().phase !== 'idle' && c.getState().phase !== 'error') c.cancel('switched')
-      }, [selectedId, language])
+      }, [selectedId])
       useEffect(() => { if (busy !== null && voiceRef.current) voiceRef.current.cancel('switched') }, [busy])
       useEffect(() => () => { voiceRef.current?.dispose() }, [])
 
@@ -1528,7 +1434,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
           setError(null)
           const meta = presets.find((item) => item.id === id)
           setNotice(T('notice.presetLoaded', {
-            label: meta ? (language === 'en' ? meta.labelEn : meta.labelZh) : id,
+            label: meta ? (itemName(meta, 'preset')) : id,
             width: value.gvl?.canvas?.width ?? 0,
             height: value.gvl?.canvas?.height ?? 0,
             layers: Array.isArray(value.gvl?.layers) ? value.gvl.layers.length : 0,
@@ -1682,7 +1588,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
         {
           const styleId = record.style ?? record.gvl?.render_style ?? 'none'
           const entry = (boot?.styles ?? []).find((item) => item.id === styleId)
-          const styleName = entry ? (language === 'en' ? entry.labelEn : entry.labelZh) : styleId
+          const styleName = entry ? (itemName(entry)) : styleId
           blocks.push(h('p', { className: 'gs_meta', key: 'style' }, T('preview.styleLabel', { style: styleName })))
         }
         if (record.planner) {
@@ -1710,7 +1616,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
                 return h('li', { key: index },
                   T('preview.referenceItem', { kind: item.kind, title: item.title, id: item.id }),
                   tags.length > 0
-                    ? h('span', null, ' · ' + T('preview.referenceHit', { tags: tags.join('、') }))
+                    ? h('span', null, ' · ' + T('preview.referenceHit', { tags: tags.join(', ') }))
                     : (hit?.fallback === true ? h('span', null, ' · ' + T('preview.referenceFallback')) : null))
               }))),
             Array.isArray(record.referenceReport?.gaps) && record.referenceReport.gaps.length > 0
@@ -1731,11 +1637,11 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
         }
         if (record.structureCheck?.required === true && record.structureCheck.satisfied === false) {
           blocks.push(h('p', { className: 'gs_notice gs_noticeWarn', role: 'status', key: 'structure' },
-            T('preview.structureUnmet', { issues: (record.structureCheck.issueMessages ?? record.structureCheck.issues ?? []).join('；') })))
+            T('preview.structureUnmet', { issues: (record.structureCheck.issueMessages ?? record.structureCheck.issues ?? []).join('; ') })))
         }
         blocks.push(h('div', { className: 'gs_metaRow', key: 'dates' },
-          h('span', { className: 'gs_meta' }, T('preview.created', { date: fmtDate(record.createdAt) })),
-          h('span', { className: 'gs_meta' }, T('preview.updated', { date: fmtDate(record.updatedAt) }))))
+          h('span', { className: 'gs_meta' }, T('preview.created', { date: fmtDate(record.createdAt, language) })),
+          h('span', { className: 'gs_meta' }, T('preview.updated', { date: fmtDate(record.updatedAt, language) }))))
 
         const actions = [
           h('button', {
@@ -1803,7 +1709,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
                 const meta = `${versionReason(version)} · ${T('versions.meta', {
                   width: vc.width ?? '—', height: vc.height ?? '—',
                   layers: Array.isArray(version.gvl?.layers) ? version.gvl.layers.length : 0,
-                  date: fmtDate(version.at),
+                  date: fmtDate(version.at, language),
                 })}`
                 return h('div', { key: index, className: 'gs_version', 'data-current': current ? 'true' : 'false' },
                   h('div', { className: 'gs_versionMain' },
@@ -1836,7 +1742,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
       function renderComposeCard() {
         const styleOptions = Array.isArray(boot?.styles) && boot.styles.length > 0
           ? boot.styles
-          : [{ id: 'none', labelZh: '原样', labelEn: 'Original' }]
+          : [{ id: 'none', labelEn: 'Original' }]
         return               h('section', { className: 'gs_card', 'data-area': 'compose' },
                 h('div', { className: 'gs_cardHead' },
                   h('h2', { className: 'gs_cardTitle' }, T('compose.title')),
@@ -1911,7 +1817,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
                       key: item.id, type: 'button', className: 'gs_chip',
                       'aria-pressed': style === item.id, disabled: busy !== null,
                       onClick: () => chooseStyle(item.id),
-                    }, language === 'en' ? item.labelEn : item.labelZh)))),
+                    }, itemName(item))))),
                   h('div', { className: 'gs_param gs_paramsWide' },
                     h('span', { className: 'gs_label' }, T('compose.fit')),
                     h('button', {
@@ -1961,7 +1867,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
                         preset.thumbnail
                           ? h(SafeImage, { className: 'gs_presetImg', fallbackClassName: 'gs_presetImg gs_presetImgEmpty', fallback: '—', src: preset.thumbnail, alt: '', lazy: true })
                           : h('span', { className: 'gs_presetImg' }),
-                        h('span', { className: 'gs_presetName' }, language === 'en' ? preset.labelEn : preset.labelZh),
+                        h('span', { className: 'gs_presetName' }, itemName(preset, 'preset')),
                         h('span', { className: 'gs_presetMeta' }, `${preset.width}×${preset.height} · ${T('presets.layers', { n: preset.layerCount })}`)))))
       }
 
@@ -2027,7 +1933,7 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
                         h('span', { className: 'gs_histBody' },
                           h('span', { className: 'gs_histPrompt' }, record.prompt || '—'),
                           h('span', { className: 'gs_histMeta' },
-                            `${fmtDate(record.createdAt)} · ${record.width}×${record.height} · seed ${record.seed} · ${fmtSeconds(record.seconds)}s`),
+                            `${fmtDate(record.createdAt, language)} · ${record.width}×${record.height} · seed ${record.seed} · ${fmtSeconds(record.seconds)}s`),
                           record.status === 'error'
                             ? h('span', { className: 'gs_histErrorLine' }, T('history.error', { message: record.error ?? '' }))
                             : null),
@@ -2057,8 +1963,8 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
         const tall = Number.isFinite(Number(width)) && Number.isFinite(Number(height)) && Math.abs(Number(width) / Number(height) - 9 / 16) < 0.02
         const generating = busy === 'plan' || busy === 'render' || busy === 'retry' || busy === 'retry-plan'
         const styleOptions = Array.isArray(boot?.styles) && boot.styles.length > 0
-          ? boot.styles : [{ id: 'ink', labelZh: '水墨留白', labelEn: 'Ink wash' }]
-        const styleLabel = (item) => language === 'en' ? item.labelEn : item.labelZh
+          ? boot.styles : [{ id: 'ink', labelEn: 'Ink wash' }]
+        const styleLabel = (item) => itemName(item)
         const currentStyle = styleOptions.find((item) => item.id === style) ?? styleOptions[0]
         const saveHref = hasImage && busy === null
           ? `${ROUTE}?download=png&id=${encodeURIComponent(selected.id)}` : null
@@ -2096,13 +2002,14 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
                 h('span', { className: 'gs_styleOptionName' }, styleLabel(item))))))
         }
 
-        return h('div', { className: 'gs_page gs_simplePage', ref: pageRef, 'data-dsh-plugin': 'dsh-genesis', 'data-dsh-part': 'genesis-studio' },
+        return h('div', { className: 'gs_page gs_simplePage', lang: language, ref: pageRef, 'data-dsh-plugin': 'dsh-genesis', 'data-dsh-part': 'genesis-studio' },
           h('style', null, CSS + VOICE_CSS),
           h('div', { className: 'gs_simple' },
             h('header', { className: 'gs_topbar' },
               h('div', { className: 'gs_titleWrap' },
                 h('h1', { className: 'gs_room' }, T('studio.title')),
                 h('p', { className: 'gs_tagline' }, T('studio.subtitle'))),
+              languageMenu(),
               h('details', { className: 'gs_histDetails' },
                 h('summary', null, T('studio.history')),
                 h('div', { className: 'gs_histBody' }, renderHistoryCard()))),
@@ -2167,9 +2074,9 @@ body[data-ds-dark-theme] .gs_page { color-scheme: dark; }
 
     function apply(ctx) {
       voiceOwnerCtx = ctx
-      ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-genesis: locale dictionaries')
+      ctx.effect(() => ctx.locale.register(NS, { en }), 'dsh-genesis: locale dictionaries')
       ctx.effect(() => () => { if (voiceOwnerCtx === ctx) voiceOwnerCtx = null }, 'dsh-genesis: voice context cleanup')
-      const t = ctx.locale.bind(NS)
+      const t = (key) => (catalogs.get(savedLanguage()) || en)[key] || key
 
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
         name: 'sidebar.panellist',

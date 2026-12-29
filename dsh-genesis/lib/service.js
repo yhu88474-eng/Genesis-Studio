@@ -1,3 +1,4 @@
+import { zh, zhLabels } from './lexicon.js'
 /**
  * Genesis host service: owns the workspace data directory, the Python render
  * bridge, the DeepSeek-account GVL planner call, and the durable record state.
@@ -56,14 +57,14 @@ export const DATA_SUBPATH = path.join('project-genesis', 'experiments', 'phase8'
 
 /** The eight verified Phase 4 presets. Files stay in their Phase 4 folders. */
 export const PRESET_DEFS = [
-  { id: 'watch', dir: '01_watch', labelZh: '金属手表', labelEn: 'Steel watch' },
-  { id: 'glass', dir: '02_glass', labelZh: '玻璃杯', labelEn: 'Glass of water' },
-  { id: 'sunset', dir: '03_sunset_ocean', labelZh: '海上落日', labelEn: 'Sunset sea' },
-  { id: 'forest', dir: '04_forest', labelZh: '薄雾森林', labelEn: 'Misty forest' },
-  { id: 'rain_city', dir: '05_rain_city', labelZh: '雨夜城市', labelEn: 'Rainy city' },
-  { id: 'sports_car', dir: '06_sports_car', labelZh: '跑车', labelEn: 'Sports car' },
-  { id: 'snow_lake', dir: '07_snow_lake', labelZh: '雪湖', labelEn: 'Snow lake' },
-  { id: 'interior', dir: '08_interior', labelZh: '室内', labelEn: 'Interior' },
+  { id: 'watch', dir: '01_watch', labelZh: zhLabels['preset.watch'], labelEn: 'Steel watch' },
+  { id: 'glass', dir: '02_glass', labelZh: zhLabels['preset.glass'], labelEn: 'Glass of water' },
+  { id: 'sunset', dir: '03_sunset_ocean', labelZh: zhLabels['preset.sunset'], labelEn: 'Sunset sea' },
+  { id: 'forest', dir: '04_forest', labelZh: zhLabels['preset.forest'], labelEn: 'Misty forest' },
+  { id: 'rain_city', dir: '05_rain_city', labelZh: zhLabels['preset.rain_city'], labelEn: 'Rainy city' },
+  { id: 'sports_car', dir: '06_sports_car', labelZh: zhLabels['preset.sports_car'], labelEn: 'Sports car' },
+  { id: 'snow_lake', dir: '07_snow_lake', labelZh: zhLabels['preset.snow_lake'], labelEn: 'Snow lake' },
+  { id: 'interior', dir: '08_interior', labelZh: zhLabels['preset.interior'], labelEn: 'Interior' },
 ]
 
 const STATE_VERSION = 1
@@ -86,7 +87,7 @@ function trimOutput(text, max = 700) {
 
 function pngDimensions(buffer) {
   if (buffer.length < 24 || buffer[0] !== 0x89 || buffer.toString('ascii', 1, 4) !== 'PNG') {
-    throw new Error('输出文件不是 PNG')
+    throw new Error('Expected a PNG output file.')
   }
   return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
 }
@@ -101,8 +102,8 @@ function has3dFigureSpec(spec) {
 }
 
 function promptExplicitlyFlat(prompt) {
-  const text = String(prompt ?? '').replace(/(?:不要|别|无需|不需要|不用|not|no|without)\s*(?:平面|扁平|2[dD]|二维|flat|3d|三维)/gi, '')
-  return /(?:平面|扁平|二维|2[dD]|线稿|矢量|剪纸|纸艺|flat\s+(?:illustration|vector|style|color)|vector\s+art|line\s+art)/i.test(text)
+  const text = String(prompt ?? '').replace(new RegExp(zh.scene.excludeFlat, 'gi'), '')
+  return new RegExp(zh.scene.flat, 'i').test(text)
 }
 
 function creationModeFigureCount(spec) {
@@ -123,21 +124,21 @@ function creationModeReport(spec, requested, backends) {
   const figs = creationModeFigureCount(spec)
   const bs = Array.isArray(backends) ? backends : []
   if (figs === 0) {
-    if (requested === 'paint2d') return { requested, applied: true, actual: 'paint2d', note: '无人物；纯二维风景/物件路线（默认二维）' }
-    return { requested, applied: false, actual: 'paint2d', note: '本稿没有三维主体；三维辅助/渲染无对象，仍为二维风景，不按3D成功计' }
+    if (requested === 'paint2d') return { requested, applied: true, actual: 'paint2d', note: 'No figures. Rendered the landscape or object in 2D.' }
+    return { requested, applied: false, actual: 'paint2d', note: 'No 3D subjects. Rendered in 2D without 3D assistance.' }
   }
   if (requested === 'paint2d') {
     const bad = bs.filter((b) => b?.fallback === true || b?.actual !== 'paint2d')
-    return { requested, applied: bad.length === 0, actual: bad.length === 0 ? 'paint2d' : 'fallback/mixed', note: bad.length === 0 ? '全部人物由paint2d二维绘制（无Blender、无3D网格成品）' : '有图层未按paint2d完成，请看figureBackends', background2d: true }
+    return { requested, applied: bad.length === 0, actual: bad.length === 0 ? 'paint2d' : 'fallback/mixed', note: bad.length === 0 ? 'All figures painted in 2D with paint2d.' : 'Some layers fell back from paint2d. See figureBackends.', background2d: true }
   }
   if (requested === 'assist3d') {
     const ok = bs.filter((b) => b?.requested === 'assist3d' && b?.actual === 'paint2d' && !b?.fallback && b?.reference3d === 'blender3d')
-    if (ok.length === figs && figs > 0) return { requested, applied: true, actual: 'paint2d-with-blender-reference', reference3d: 'blender3d', note: 'Blender只产姿态/轮廓/明暗参考；最终像素为paint2d重绘', background2d: true }
-    return { requested, applied: false, actual: 'paint2d', note: '无可用Blender参考（或部分失败），已退纯二维paint2d；不算3D辅助成功', background2d: true }
+    if (ok.length === figs && figs > 0) return { requested, applied: true, actual: 'paint2d-with-blender-reference', reference3d: 'blender3d', note: 'Blender supplied pose, outline and shading references. Final pixels were painted in 2D.', background2d: true }
+    return { requested, applied: false, actual: 'paint2d', note: 'Incomplete Blender references. Fell back to paint2d.', background2d: true }
   }
   const ok = bs.filter((b) => b?.requested === 'blender' && b?.actual === 'blender3d' && !b?.fallback)
-  if (ok.length === figs && figs > 0) return { requested, applied: true, actual: 'blender3d-figures+2d-background', reference3d: 'blender3d', background2d: true, note: '人物为原Blender3D；非人物背景/场景仍为二维绘制（不是全图3D）' }
-  return { requested, applied: false, actual: 'fallback/mixed', background2d: true, note: 'Blender未完成全部人物（缺3D或失败回退）；不算三维渲染成功，请看figureBackends' }
+  if (ok.length === figs && figs > 0) return { requested, applied: true, actual: 'blender3d-figures+2d-background', reference3d: 'blender3d', background2d: true, note: 'Blender rendered the figures in 3D against a 2D background.' }
+  return { requested, applied: false, actual: 'fallback/mixed', background2d: true, note: 'Blender did not finish every figure. See figureBackends for fallbacks.' }
 }
 
 function mark3dContactUnverified(check) {
@@ -145,7 +146,7 @@ function mark3dContactUnverified(check) {
   check.actualChecked = false
   check.satisfied = false
   check.issues = [...new Set([...(check.issues ?? []), 'contact-3d-mask-unverified'])]
-  check.issueMessages = [...(check.issueMessages ?? []), '实际成图为 Blender 3D；只有 2D 关节掩膜，不能代替 3D 部位掩膜宣称接触已验。']
+  check.issueMessages = [...(check.issueMessages ?? []), 'Blender rendered the image in 3D. 2D joint masks cannot verify contact in the final image.']
   check.actualMask3d = false
   if (Array.isArray(check.actualConnections)) for (const it of check.actualConnections) {
     if (it && it.target_scope) { it.connected = false; it.status = 'unverified-3d-mask'; it.mask_basis = '2d-joint-mask-not-used-for-3d' }
@@ -305,7 +306,7 @@ export class GenesisService {
       const candidate = path.join(dir, 'python3')
       if (existsSync(candidate)) return this.#probePython(candidate)
     }
-    return { path: candidates[candidates.length - 1], available: false, probe: '未找到 Python 解释器' }
+    return { path: candidates[candidates.length - 1], available: false, probe: 'Python interpreter not found' }
   }
 
   #probePython(candidate) {
@@ -316,7 +317,7 @@ export class GenesisService {
         env: { ...process.env, PYTHONPATH: this.pythonPathEnv },
       })
       if (result.status === 0) return { path: candidate, available: true, probe: trimOutput(result.stdout, 120) }
-      return { path: candidate, available: false, probe: trimOutput(result.stderr || result.error?.message || 'Python 探测失败', 300) }
+      return { path: candidate, available: false, probe: trimOutput(result.stderr || result.error?.message || 'Python probe failed', 300) }
     } catch (error) {
       return { path: candidate, available: false, probe: trimOutput(error?.message ?? String(error), 300) }
     }
@@ -334,14 +335,14 @@ export class GenesisService {
     let parsed
     try {
       parsed = JSON.parse(raw)
-      if (!isPlainObject(parsed) || !Array.isArray(parsed.records)) throw new Error('state.json 结构无效')
+      if (!isPlainObject(parsed) || !Array.isArray(parsed.records)) throw new Error('Invalid state.json structure')
     } catch (error) {
       const quarantine = path.join(this.dataDir, `state.corrupt-${Date.now()}.json`)
       let quarantineFile = null
       try {
         await fsp.rename(this.statePath, quarantine)
         quarantineFile = path.basename(quarantine)
-        console.warn(`[dsh-genesis] state.json 无法读取（${error.message}），已保留为 ${quarantine}`)
+        console.warn(`[dsh-genesis] Could not read state.json (${error.message}). Preserved it at ${quarantine}`)
       } catch { /* keep going with empty state */ }
       this.recoveryNotice = { quarantineFile, message: error.message, at: nowIso() }
       return fallback
@@ -410,7 +411,7 @@ export class GenesisService {
 
   #presetDef(id) {
     const def = PRESET_DEFS.find((entry) => entry.id === id)
-    if (def === undefined) throw new GenesisError(`未知预设 ${JSON.stringify(id)}。`, 'NOT_FOUND')
+    if (def === undefined) throw new GenesisError(`Unknown preset ${JSON.stringify(id)}.`, 'NOT_FOUND')
     return def
   }
 
@@ -431,10 +432,10 @@ export class GenesisService {
     const def = this.#presetDef(id)
     try {
       const scene = JSON.parse(await fsp.readFile(this.#presetScenePath(def), 'utf8'))
-      if (!isPlainObject(scene)) throw new Error('不是 JSON 对象')
+      if (!isPlainObject(scene)) throw new Error('Expected a JSON object')
       return scene
     } catch (error) {
-      throw new GenesisError(`读取预设 ${id} 失败：${error.message}`, 'PRESET_FAILED')
+      throw new GenesisError(`Could not read preset ${id} (${error.message})`, 'PRESET_FAILED')
     }
   }
 
@@ -487,7 +488,7 @@ export class GenesisService {
     await this.ready()
     const def = this.#presetDef(String(id ?? ''))
     const file = this.#presetImagePath(def)
-    if (file === null) throw new GenesisError(`预设 ${id} 没有可用图片。`, 'NOT_FOUND')
+    if (file === null) throw new GenesisError(`No image for preset ${id}.`, 'NOT_FOUND')
     return { data: await fsp.readFile(file), mediaType: 'image/png' }
   }
 
@@ -495,17 +496,17 @@ export class GenesisService {
   async readStyleThumb(id) {
     await this.ready()
     const styleId = String(id ?? '')
-    if (!RENDER_STYLE_IDS.includes(styleId)) throw new GenesisError(`未知画风 ${styleId}。`, 'NOT_FOUND')
+    if (!RENDER_STYLE_IDS.includes(styleId)) throw new GenesisError(`Unknown style ${styleId}.`, 'NOT_FOUND')
     const file = path.join(this.workspace, 'dsh-genesis', 'docs', 'style_thumbs', `${styleId}.png`)
     try { return { data: await fsp.readFile(file), mediaType: 'image/png' } }
-    catch { throw new GenesisError(`画风 ${styleId} 没有可用缩略图。`, 'NOT_FOUND') }
+    catch { throw new GenesisError(`No thumbnail for style ${styleId}.`, 'NOT_FOUND') }
   }
 
   // ------------------------------------------------------------------ helpers
 
   #record(id) {
     const record = this.state.records.find((entry) => entry.id === id)
-    if (record === undefined) throw new GenesisError(`找不到记录 ${JSON.stringify(id)}。`, 'NOT_FOUND')
+    if (record === undefined) throw new GenesisError(`Record ${JSON.stringify(id)} not found.`, 'NOT_FOUND')
     return record
   }
 
@@ -536,7 +537,7 @@ export class GenesisService {
   }
 
   async #withRenderLock(task) {
-    if (this._busy) throw new GenesisError('已有规划或渲染正在进行，请稍候再试。', 'BUSY')
+    if (this._busy) throw new GenesisError('Planning or rendering is already in progress. Try again shortly.', 'BUSY')
     this._busy = true
     try {
       return await this.#enqueue(async () => {
@@ -607,7 +608,7 @@ export class GenesisService {
       llm = this.ctx.get('llm')
     } catch { /* optional */ }
     if (llm === undefined || typeof llm.stream !== 'function') {
-      throw new GenesisError('当前环境没有可用的 LLM 服务（ctx.llm），无法规划。可以先载入预设或手写 GVL，再点“渲染当前 GVL”。', 'NO_LLM')
+      throw new GenesisError('No host model (ctx.llm) available. Load a preset or enter GVL, then render it directly.', 'NO_LLM')
     }
     const timeout = AbortSignal.timeout(this.planTimeoutMs)
     const combined = signal === undefined ? timeout : AbortSignal.any([signal, timeout])
@@ -653,39 +654,39 @@ export class GenesisService {
       }
     } catch (error) {
       if (timeout.aborted === true) {
-        fail(`规划超时（${Math.round(this.planTimeoutMs / 1000)} 秒），请重试或简化描述。`, 'PLAN_TIMEOUT')
+        fail(`Planning timed out after ${Math.round(this.planTimeoutMs / 1000)} seconds. Retry or simplify the description.`, 'PLAN_TIMEOUT')
       }
-      if (signal?.aborted === true) fail('规划已取消。', 'ABORTED')
-      fail(`规划请求失败：${error?.message ?? String(error)}`, 'PLAN_FAILED')
+      if (signal?.aborted === true) fail('Planning cancelled.', 'ABORTED')
+      fail(`Planning request failed (${error?.message ?? String(error)})`, 'PLAN_FAILED')
     }
     if (timeout.aborted === true) {
-      fail(`规划超时（${Math.round(this.planTimeoutMs / 1000)} 秒），请重试或简化描述。`, 'PLAN_TIMEOUT')
+      fail(`Planning timed out after ${Math.round(this.planTimeoutMs / 1000)} seconds. Retry or simplify the description.`, 'PLAN_TIMEOUT')
     }
-    if (signal?.aborted === true) fail('规划已取消。', 'ABORTED')
-    if (finish === undefined) fail('规划模型没有返回终止状态。', 'PLAN_FAILED')
+    if (signal?.aborted === true) fail('Planning cancelled.', 'ABORTED')
+    if (finish === undefined) fail('The model did not return a finish status.', 'PLAN_FAILED')
     if (finish.kind === 'error') {
-      fail(`规划失败：${finish.failure?.message ?? '模型返回错误'}`, 'PLAN_ERROR')
+      fail(`Planning failed (${finish.failure?.message ?? 'model error'})`, 'PLAN_ERROR')
     }
     if (finish.kind === 'aborted') {
-      fail(`规划被中止：${finish.failure?.message ?? '模型请求中止'}`, 'PLAN_ABORTED')
+      fail(`Planning stopped (${finish.failure?.message ?? 'model request aborted'})`, 'PLAN_ABORTED')
     }
-    if (finish.kind === 'tool-calls') fail('规划模型意外发起工具调用，已拒绝。', 'PLAN_FAILED')
+    if (finish.kind === 'tool-calls') fail('Rejected an unexpected tool call from the planner.', 'PLAN_FAILED')
     const output = text.trim() !== '' ? text.trim() : blockText.trim()
     if (output === '') {
       if (finish.kind === 'max-tokens') {
-        fail(`规划输出达到 ${this.maxTokens} token 上限：模型把额度用在推理阶段（${reasoningChars} 字推理），没有产出可见 JSON。已保留 token usage；可重试/缩短描述或调低推理强度（不会自动重试）。`, 'PLAN_EMPTY')
+        fail(`The planner reached the ${this.maxTokens} token limit during reasoning (${reasoningChars} characters) without visible JSON. Usage recorded. No automatic retry. Shorten the prompt or reduce reasoning effort.`, 'PLAN_EMPTY')
       }
       if (reasoningChars > 0) {
-        fail(`规划模型只返回了推理内容（${reasoningChars} 字），没有可见的 GVL 正文（finish=${finish.kind}）。已保留 token usage；没有自动重试。`, 'PLAN_EMPTY')
+        fail(`The planner returned reasoning only (${reasoningChars} characters), without visible GVL (finish=${finish.kind}). Usage recorded. No automatic retry.`, 'PLAN_EMPTY')
       }
-      fail('规划模型没有返回任何文本。', 'PLAN_EMPTY')
+      fail('The planner returned no text.', 'PLAN_EMPTY')
     }
     let gvl
     try {
       gvl = parseGvlText(output)
     } catch (error) {
       if (finish.kind === 'max-tokens') {
-        fail('规划输出达到 token 上限被截断，未能解析为 GVL JSON。原始输出已留在草稿；请编辑后重渲，勿重复规划。', 'PLAN_TRUNCATED')
+        fail('The token limit truncated the GVL JSON. Edit the preserved draft and render directly to avoid another planning charge.', 'PLAN_TRUNCATED')
       }
       fail(error.message, error.code ?? 'PLAN_BAD_JSON')
     }
@@ -749,7 +750,7 @@ export class GenesisService {
       llmAvailable = typeof this.ctx.get('llm')?.stream === 'function'
     } catch { /* optional service */ }
     if (!llmAvailable) {
-      throw new GenesisError('当前环境没有可用的 LLM 服务（ctx.llm），无法规划。可以先载入预设或手写 GVL，再点“渲染当前 GVL”。', 'NO_LLM')
+      throw new GenesisError('No host model (ctx.llm) available. Load a preset or enter GVL, then render it directly.', 'NO_LLM')
     }
     // Cost confirmation for prompts that USED to take the free local route but
     // are not pure under the new content scope. Never auto-fallback to old
@@ -757,7 +758,7 @@ export class GenesisService {
     // caller explicitly confirms. Cancelling is zero-call.
     if (payload?.forceGeneric !== true && compositionDirectives.length === 0
         && payload?.confirmLegacyPaid !== true && wasLegacyFreeLandscape(prompt)) {
-      throw new GenesisError('这句画面以前可以由本地风景路线免费生成，但新内容范围会改用 DeepSeek 规划并消耗额度。请明确确认后再提交（confirmLegacyPaid: true）；取消不会调用模型。', 'LEGACY_PAID_CONFIRM_REQUIRED')
+      throw new GenesisError('This prompt previously used the free local landscape renderer. The updated path uses paid DeepSeek planning. Confirm explicitly (confirmLegacyPaid: true) to proceed. Cancelling makes no model call.', 'LEGACY_PAID_CONFIRM_REQUIRED')
     }
 
     return this.#withRenderLock(async () => {
@@ -912,7 +913,7 @@ export class GenesisService {
           gvl = fixed.spec
           record.gvl = gvl
           record.style = gvl.render_style ?? record.style
-          record.suggestions = { applied: true, items: suggestions, label: 'contrast 数值异常；原稿留在上一版本，可回滚撤销。' }
+          record.suggestions = { applied: true, items: suggestions, label: 'Contrast out of range. Restore the previous version to undo.' }
           record.versions.push({ at: nowIso(), reason: 'suggestion', gvl: cloneJson(gvl) })
         }
       }
@@ -922,7 +923,7 @@ export class GenesisService {
       gvl.learnedCraft = true
       if (payload?.experimentalLearnedTone === true) gvl.learnedTone = true
       else delete gvl.learnedTone
-      // A prompt-level learned composition rule: explicit '留白/呼吸感'
+        // An explicit request for negative space should guide composition.
       // turns on a quiet margin before drawing (not a pixel filter).
       const quietMargin = quietMarginForPrompt(prompt)
       if (quietMargin > 0) gvl.composition = { ...(isPlainObject(gvl.composition) ? gvl.composition : {}), quietMargin }
@@ -1006,7 +1007,7 @@ export class GenesisService {
   async render(payload) {
     await this.ready()
     if (payload?.gvl === undefined || payload?.gvl === null) {
-      throw new GenesisError('缺少要渲染的 GVL（请在编辑器里粘贴 JSON）。', 'BAD_REQUEST')
+      throw new GenesisError('Missing GVL. Paste JSON in the editor.', 'BAD_REQUEST')
     }
     const savedStyle = RENDER_STYLE_IDS.includes(this.state.styleChoice) ? this.state.styleChoice : 'none'
     const renderStyle = payload?.style === undefined ? savedStyle : normalizeRenderStyle(payload.style)
@@ -1135,7 +1136,7 @@ export class GenesisService {
     const record = this.#record(String(id ?? ''))
     const index = Number(versionIndex)
     if (!Number.isInteger(index) || index < 0 || index >= record.versions.length) {
-      throw new GenesisError('要回滚的版本不存在。', 'BAD_REQUEST')
+      throw new GenesisError('The selected version does not exist.', 'BAD_REQUEST')
     }
     return this.#withRenderLock(async () => {
       const target = record.versions[index]
@@ -1165,7 +1166,7 @@ export class GenesisService {
     await this.ready()
     const value = Number(rating)
     if (!Number.isFinite(value) || value < 0 || value > 100) {
-      throw new GenesisError('评分必须在 0 到 100 之间。', 'BAD_REQUEST')
+      throw new GenesisError('Enter a rating from 0 to 100.', 'BAD_REQUEST')
     }
     return this.#enqueue(async () => {
       const record = this.#record(String(id ?? ''))
@@ -1192,7 +1193,7 @@ export class GenesisService {
     return this.#enqueue(async () => {
       const value = String(id ?? '')
       const index = this.state.records.findIndex((entry) => entry.id === value)
-      if (index === -1) throw new GenesisError(`找不到记录 ${JSON.stringify(value)}。`, 'NOT_FOUND')
+      if (index === -1) throw new GenesisError(`Record ${JSON.stringify(value)} not found.`, 'NOT_FOUND')
       const [record] = this.state.records.splice(index, 1)
       if (typeof record.image === 'string' && !record.image.includes('..') && path.isAbsolute(record.image) === false) {
         await fsp.unlink(path.join(this.dataDir, record.image)).catch(() => {})
@@ -1254,8 +1255,8 @@ export class GenesisService {
       await this.#spawnPython(['-m', 'genesis_engine', '--validate', specPath], signal)
     } catch (error) {
       let message = error instanceof Error ? error.message : String(error)
-      if (message.startsWith('GVL 渲染失败：')) {
-        message = `GVL 渲染失败（预校验）：${message.slice('GVL 渲染失败：'.length)}`
+      if (message.startsWith('GVL render failed: ')) {
+        message = `GVL render failed during preflight: ${message.slice('GVL render failed: '.length)}`
       }
       throw new GenesisError(message, error?.code === 'ABORTED' ? 'ABORTED' : 'RENDER_FAILED')
     } finally {
@@ -1273,13 +1274,13 @@ export class GenesisService {
       try {
         buffer = await fsp.readFile(outPath)
       } catch (error) {
-        throw new GenesisError(`渲染器没有写出图片：${error.message}`, 'RENDER_NO_OUTPUT')
+        throw new GenesisError(`The renderer produced no image (${error.message})`, 'RENDER_NO_OUTPUT')
       }
-      if (buffer.length < 24 || buffer[0] !== 0x89) throw new GenesisError('渲染器输出的文件不是 PNG。', 'RENDER_BAD_OUTPUT')
+      if (buffer.length < 24 || buffer[0] !== 0x89) throw new GenesisError('Renderer output is not a PNG.', 'RENDER_BAD_OUTPUT')
       const dims = pngDimensions(buffer)
       const expected = gvlOutputSize(spec)
       if (dims.width !== expected.width || dims.height !== expected.height) {
-        throw new GenesisError(`输出尺寸 ${dims.width}×${dims.height} 与目标尺寸不一致（期望 ${expected.width}×${expected.height}）。`, 'RENDER_BAD_OUTPUT')
+        throw new GenesisError(`Output size ${dims.width}x${dims.height} differs from the requested ${expected.width}x${expected.height}.`, 'RENDER_BAD_OUTPUT')
       }
       return {
         seconds: secondsSince(started),
@@ -1381,7 +1382,7 @@ export class GenesisService {
           if (!Array.isArray(record.structureCheck.issues)) record.structureCheck.issues = []
           if (!record.structureCheck.issues.includes(code)) record.structureCheck.issues.push(code)
           if (!Array.isArray(record.structureCheck.issueMessages)) record.structureCheck.issueMessages = []
-          const msg = '最终合成图中可见人物不足（要求 ' + minVisible + '，实际 ' + Number(raw.finalPeople.visibleCount ?? 0) + '）；不以结构里的 figure 数量代替可见性'
+          const msg = 'Too few people visible in the final image (required ' + minVisible + ', visible ' + Number(raw.finalPeople.visibleCount ?? 0) + '). Figure count alone cannot verify visibility.'
           if (!record.structureCheck.issueMessages.includes(msg)) record.structureCheck.issueMessages.push(msg)
           if (record.qualitySelection && Array.isArray(record.qualitySelection.violations) && !record.qualitySelection.violations.includes(code)) record.qualitySelection.violations.push(code)
         }
@@ -1392,7 +1393,7 @@ export class GenesisService {
       const base = evaluateHumanPlanContract(record.gvl, prompt, { checked: false })
       base.satisfied = false; base.actualChecked = false
       base.issues = [...new Set([...(base.issues ?? []), 'actual-check-unavailable'])]
-      base.issueMessages = [...(base.issueMessages ?? []), '重渲后实际复核不可用：' + String(error?.message ?? error).slice(0, 160)]
+      base.issueMessages = [...(base.issueMessages ?? []), 'Post-render checks unavailable: ' + String(error?.message ?? error).slice(0, 160)]
       record.structureCheck = base
     } finally {
       await fsp.unlink(specPath).catch(() => {})
@@ -1410,7 +1411,7 @@ export class GenesisService {
       const args = ['-m', 'genesis_engine.preview_select', specPath, outPath, modelPath]
       // Never generic-delete an ellipse when the user language explicitly asks
       // for shadows/tree shade; no object-name matching is used.
-      if (/(?:阴影|影子|投影|树影|倒影|地面影子|cast\s*shadow|shadows?)/i.test(String(prompt ?? ''))) args.push('protect-shadow')
+      if (new RegExp(zh.scene.shadow, 'i').test(String(prompt ?? ''))) args.push('protect-shadow')
       await this.#spawnPython(args, signal)
       const raw = JSON.parse(await fsp.readFile(outPath, 'utf8'))
       if (raw.ok !== true) return { changed: false, selected: 'original', reason: 'selector-error', selectedSpec: gvl }
@@ -1434,7 +1435,7 @@ export class GenesisService {
           stdio: ['ignore', 'pipe', 'pipe'],
         })
       } catch (error) {
-        reject(new GenesisError(`无法启动 Python 渲染器（${this.python}）：${error.message}`, 'ENGINE_SPAWN'))
+        reject(new GenesisError(`Cannot start the Python renderer (${this.python}): ${error.message}`, 'ENGINE_SPAWN'))
         return
       }
       let stdout = ''
@@ -1464,20 +1465,20 @@ export class GenesisService {
       child.stdout?.on('data', (data) => { stdout = (stdout + data.toString()).slice(-32000) })
       child.stderr?.on('data', (data) => { stderr = (stderr + data.toString()).slice(-32000) })
       child.on('error', (error) => {
-        finish(reject, new GenesisError(`无法启动 Python 渲染器（${this.python}）：${error.message}`, 'ENGINE_SPAWN'))
+        finish(reject, new GenesisError(`Cannot start the Python renderer (${this.python}): ${error.message}`, 'ENGINE_SPAWN'))
       })
       child.on('close', (code) => {
         if (timedOut) {
-          finish(reject, new GenesisError(`渲染超时（${Math.round(this.renderTimeoutMs / 1000)} 秒），已终止渲染进程。`, 'RENDER_TIMEOUT'))
+          finish(reject, new GenesisError(`Rendering timed out after ${Math.round(this.renderTimeoutMs / 1000)} seconds. Process stopped.`, 'RENDER_TIMEOUT'))
           return
         }
         if (signal?.aborted === true) {
-          finish(reject, new GenesisError('渲染已取消。', 'ABORTED'))
+          finish(reject, new GenesisError('Rendering cancelled.', 'ABORTED'))
           return
         }
         if (code !== 0) {
-          const detail = trimOutput(stderr || stdout || `退出码 ${code}`, 700)
-          finish(reject, new GenesisError(`GVL 渲染失败：${detail}`, 'RENDER_FAILED'))
+          const detail = trimOutput(stderr || stdout || `Exit code ${code}`, 700)
+          finish(reject, new GenesisError(`GVL render failed: ${detail}`, 'RENDER_FAILED'))
           return
         }
         finish(resolve, { stdout, stderr })
@@ -1491,15 +1492,15 @@ export class GenesisService {
     await this.ready()
     const record = this.#record(String(id ?? ''))
     if (typeof record.image !== 'string' || record.image === '') {
-      throw new GenesisError(`记录 ${id} 还没有图片。`, 'NOT_FOUND')
+      throw new GenesisError(`Record ${id} has no image yet.`, 'NOT_FOUND')
     }
     const file = path.resolve(this.dataDir, record.image)
     const root = path.resolve(this.imagesDir) + path.sep
-    if (!file.startsWith(root)) throw new GenesisError('图片路径无效。', 'NOT_FOUND')
+    if (!file.startsWith(root)) throw new GenesisError('Invalid image path.', 'NOT_FOUND')
     try {
       return { data: await fsp.readFile(file), mediaType: 'image/png', record }
     } catch {
-      throw new GenesisError(`记录 ${id} 的图片文件不存在。`, 'NOT_FOUND')
+      throw new GenesisError(`Missing image file for record ${id}.`, 'NOT_FOUND')
     }
   }
 
@@ -1507,7 +1508,7 @@ export class GenesisService {
     await this.ready()
     const record = this.#record(String(id ?? ''))
     if (format === 'gvl') {
-      if (record.gvl === null) throw new GenesisError('这条记录还没有可导出的 GVL。', 'NOT_FOUND')
+      if (record.gvl === null) throw new GenesisError('No GVL to export for this record.', 'NOT_FOUND')
       return {
         text: `${JSON.stringify(record.gvl, null, 2)}\n`,
         filename: `genesis-${record.id}.gvl.json`,
@@ -1519,7 +1520,7 @@ export class GenesisService {
       return { data, filename: `genesis-${record.id}.png`, mediaType: 'image/png' }
     }
     if (format === 'ora') {
-      if (record.gvl === null) throw new GenesisError('这条记录还没有可导出的 GVL。', 'NOT_FOUND')
+      if (record.gvl === null) throw new GenesisError('No GVL to export for this record.', 'NOT_FOUND')
       const specPath = path.join(this.tmpDir, `ora-spec-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}.json`)
       const outPath = path.join(this.tmpDir, `ora-out-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}.ora`)
       const mergedPath = typeof record.image === 'string' && record.image.startsWith('images/')
@@ -1536,7 +1537,7 @@ export class GenesisService {
         await fsp.unlink(outPath).catch(() => {})
       }
     }
-    throw new GenesisError('未知的导出格式。', 'BAD_REQUEST')
+    throw new GenesisError('Unknown export format.', 'BAD_REQUEST')
   }
 }
 

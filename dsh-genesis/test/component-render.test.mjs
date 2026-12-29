@@ -1,3 +1,4 @@
+import { zh } from '../lib/lexicon.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, mkdtemp, rm } from 'node:fs/promises'
@@ -106,9 +107,9 @@ function findNode(tree, pred) {
   return found
 }
 
-async function renderGenesis(bootstrapValue, fetchHandler) {
+async function renderGenesis(bootstrapValue, fetchHandler, localStorage) {
   const calls = []
-  const windowObj = { __ModuleLoader__: { load(def) { windowObj.loaded = def } }, confirm: () => true, location: { reload() {} } }
+  const windowObj = { localStorage, __ModuleLoader__: { load(def) { windowObj.loaded = def } }, confirm: () => true, location: { reload() {} } }
   const fetchImpl = async (url, options) => {
     const payload = JSON.parse(options?.body ?? '{}')
     calls.push(payload)
@@ -135,7 +136,7 @@ async function renderGenesis(bootstrapValue, fetchHandler) {
   const ctx = {
     effect(cb) { return cb() },
     locale: {
-      register(ns, value) { dictionaries.zh = value.zh; dictionaries.en = value.en; return () => {} },
+      register(ns, value) { dictionaries.en = value.en; return () => {} },
       bind() { return (key) => key },
     },
     slots: {
@@ -147,7 +148,7 @@ async function renderGenesis(bootstrapValue, fetchHandler) {
   const main = registered.find((entry) => entry.options.name === 'main')
   assert.ok(main)
   mainComponent = main.component
-  runtime.setDict(dictionaries.zh)
+  runtime.setDict(dictionaries.en)
   runtime.paint()
   await runtime.settle()
   return { runtime, calls, dictionaries, serialized: JSON.stringify(runtime.tree) }
@@ -157,7 +158,7 @@ test('real component: after bootstrap with a history image, the hero is the user
   const { dataDir, service } = await tempService()
   try {
     // Generate one real shanshui record through the real service plan path (temp dataDir only).
-    await service.plan({ prompt: '画一幅山', width: 320, height: 180, seed: 20261223, supersample: 1, style: 'ink' })
+    await service.plan({ prompt: zh.examples.mountain, width: 320, height: 180, seed: 20261223, supersample: 1, style: 'ink' })
     const boot = await service.bootstrap()
     assert.equal(boot.records.length, 1)
     assert.equal(boot.records[0].status, 'done')
@@ -230,7 +231,7 @@ test('real component: after bootstrap with a history image, the hero is the user
     pickScifi.props.onClick({ currentTarget: { closest: () => ({ open: true }) } })
     await runtime.settle()
     const summary = findNode(runtime.tree, (n) => String(n.props?.className ?? '').includes('gs_styleSummary'))
-    assert.match(String(summary.props['aria-label'] ?? ''), /科幻概念/)
+    assert.match(String(summary.props['aria-label'] ?? ''), /Sci-fi concept/)
   } finally { await rm(dataDir, { recursive: true, force: true }) }
 })
 
@@ -246,7 +247,7 @@ test('real component: empty history renders the labelled example, never as a gen
     assert.ok(classes.some((c) => c.includes('gs_simplePage')))
     assert.ok(classes.some((c) => c.includes('gs_exampleTag')))
     assert.ok(classes.some((c) => c.includes('gs_heroExample')))
-    assert.ok(serialized.includes('示例'))
+    assert.ok(serialized.includes('Example'))
     assert.ok(!serialized.includes('asset=image'))
     assert.ok(serialized.includes('asset=preset'), JSON.stringify(classes))
   } finally { await rm(dataDir, { recursive: true, force: true }) }
@@ -256,7 +257,7 @@ test('real component: explicit style click persists; history and reload never ov
   const { dataDir, service } = await tempService()
   try {
     // create an ink record while the saved (never manually chosen) preference is none
-    await service.plan({ prompt: '清晨的湖', width: 96, height: 64, seed: 8811, supersample: 1, style: 'ink', useExperience: false })
+    await service.plan({ prompt: zh.examples.dawnLake, width: 96, height: 64, seed: 8811, supersample: 1, style: 'ink', useExperience: false })
     let boot = await service.bootstrap()
     assert.equal(boot.styleChoice, 'none'); assert.equal(boot.records[0].style, 'ink')
     const fetchHandler = async (p) => {
@@ -266,7 +267,7 @@ test('real component: explicit style click persists; history and reload never ov
     }
     const { runtime } = await renderGenesis(boot, fetchHandler)
     const summary = () => findNode(runtime.tree, (n) => String(n.props?.className ?? '').includes('gs_styleSummary'))
-    const initialLabel = boot.styles.find((s) => s.id === 'none').labelZh
+    const initialLabel = boot.styles.find((s) => s.id === 'none').labelEn
     assert.ok(String(summary().props['aria-label']).includes(initialLabel), 'boot + ink history must not become ink')
     // the option handler is a real closure inside GenesisPage; click must reach the host style action
     const opt = findNodes(runtime.tree, (n) => String(n.props?.className ?? '').split(' ').includes('gs_styleOption')).find((n) => n.props['data-style'] === 'watercolor')
@@ -275,7 +276,7 @@ test('real component: explicit style click persists; history and reload never ov
     await runtime.settle()
     boot = await service.bootstrap()
     assert.equal(boot.styleChoice, 'watercolor')
-    const wcLabel = boot.styles.find((s) => s.id === 'watercolor').labelZh
+    const wcLabel = boot.styles.find((s) => s.id === 'watercolor').labelEn
     assert.ok(String(summary().props['aria-label']).includes(wcLabel))
     // "reload": fresh boot still uses saved choice although the sole history record is ink
     const reloaded = await renderGenesis(boot, async (p) => { if (p.action === 'bootstrap') return boot; throw new Error('unexpected reload action') })
@@ -294,7 +295,7 @@ test('real component: a no-image error does not show the snow-lake example in th
   try {
     const boot = await service.bootstrap()
     boot.records = [{
-      id: 'err-condition-1', prompt: '条件表达式草稿', width: 96, height: 64, seed: 1, supersample: 1,
+      id: 'err-condition-1', prompt: 'conditional draft', width: 96, height: 64, seed: 1, supersample: 1,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), seconds: 0,
       rating: 0, favorite: false, status: 'error', error: 'expression failed: invalid syntax (<string>, line 1)',
       errorStage: 'validate', errorCode: 'RENDER_FAILED', source: 'prompt', presetId: null,
@@ -317,7 +318,7 @@ test('real component: rendered retry button calls host retry once on a prompt-so
       {type:'gradient',direction:'vertical',stops:[[0,'#c6d6df'],[1,'#e8e3d7']]},
       {type:'sdf',id:'focus',sdf:'sd_circle(x,y,80,35,13)',fill:'#eb7a34'},
       {type:'group',name:'ground',target:{center:[.5,.40],width:1.0,priority:'background'},layers:[{type:'sdf',id:'floor',sdf:'sd_box(x,y,80,85,80,15)',fill:'#26323c'}]}]}
-    const rec=await service.render({gvl:edgeSpec,prompt:'暮色中一个橙色小圆与地面',width:160,height:100,seed:0,supersample:1,style:'none',useExperience:false})
+    const rec=await service.render({gvl:edgeSpec,prompt:'small orange circle and ground at dusk',width:160,height:100,seed:0,supersample:1,style:'none',useExperience:false})
     service.state.records.find(x=>x.id===rec.id).source='prompt'
     const preRetry=structuredClone(service.state.records.find(x=>x.id===rec.id).gvl)
     const boot=await service.bootstrap()
@@ -328,7 +329,7 @@ test('real component: rendered retry button calls host retry once on a prompt-so
       throw new Error('unexpected '+p.action)
     }
     const { runtime, calls }=await renderGenesis(boot,fetchHandler)
-    const hasRetryLabel=(n)=>JSON.stringify(n.children??[]).includes('重渲')
+    const hasRetryLabel=(n)=>JSON.stringify(n.children??[]).includes('Re-render')
     const button=findNode(runtime.tree,(n)=>n.type==='button' && String(n.props?.className??'').includes('gs_btn') && hasRetryLabel(n))
     assert.ok(button,'real retry button must be rendered')
     button.props.onClick()
@@ -341,5 +342,49 @@ test('real component: rendered retry button calls host retry once on a prompt-so
     assert.ok(repaired.edgeEnvironmentRepairs?.some(e=>e.accepted===true))
     assert.equal(repaired.previewRecheck.trigger,'retry')
     assert.ok(repaired.versions.some(v=>JSON.stringify(v.gvl)===JSON.stringify(preRetry)))
+  } finally { await rm(dataDir, { recursive: true, force: true }) }
+})
+
+test('language changes keep the draft, remember the choice and never generate', async () => {
+  const { dataDir, service } = await tempService()
+  try {
+    const boot = await service.bootstrap()
+    const packs = {}
+    for (const id of ['en', 'zh', 'hi', 'es', 'fr']) {
+      packs[id] = JSON.parse(await readFile(new URL('../locale/' + id + '.json', import.meta.url), 'utf8')).messages
+    }
+    const prefs = new Map()
+    const storage = { setItem: (k, v) => prefs.set(k, v), getItem: (k) => prefs.get(k) ?? null }
+    const handler = (p) => {
+      if (p.action === 'bootstrap') return boot
+      assert.equal(p.action, 'language')
+      return packs[p.id]
+    }
+    const { runtime, calls } = await renderGenesis(boot, handler, storage)
+    const select = (rt) => findNode(rt.tree, n => n.props?.['data-language'] === true)
+    const prompt = () => findNode(runtime.tree, n => n.type === 'textarea' && n.props?.maxLength)
+    assert.equal(select(runtime).props.value, 'en')
+    assert.deepEqual(calls.map(c => c.action), ['bootstrap'])
+    const draft = 'A small lake under the stars'
+    prompt().props.onChange({ target: { value: draft } })
+    await runtime.settle()
+    for (const id of ['zh', 'hi', 'es', 'fr', 'en', 'fr']) {
+      select(runtime).props.onChange({ target: { value: id } })
+      await runtime.settle()
+      assert.equal(select(runtime).props.value, id)
+      assert.equal(runtime.tree.props.lang, id)
+      assert.equal(select(runtime).props['aria-label'], packs[id]['language.label'])
+      assert.ok(JSON.stringify(runtime.tree).includes(packs[id]['studio.exampleLabel']))
+      assert.equal(prompt().props.value, draft)
+    }
+    assert.deepEqual(calls.map(c => c.action), ['bootstrap', 'language', 'language', 'language', 'language'])
+    const next = await renderGenesis(boot, handler, storage)
+    assert.equal(select(next.runtime).props.value, 'fr')
+    assert.equal(select(next.runtime).props['aria-label'], packs.fr['language.label'])
+    packs.fr = { _lang: 'fr' }
+    const fallback = await renderGenesis(boot, handler, storage)
+    assert.equal(select(fallback.runtime).props.value, 'en')
+    assert.ok(JSON.stringify(fallback.runtime.tree).includes(packs.en['language.error']))
+    assert.equal(prefs.get('genesis.studio.language.v1'), 'en')
   } finally { await rm(dataDir, { recursive: true, force: true }) }
 })

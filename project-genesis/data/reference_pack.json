@@ -5,315 +5,296 @@
     {
       "id": "ref.palette.steel-blue",
       "kind": "palette",
-      "title": "钢蓝 + 暖木",
+      "title": "Steel blue and warm wood",
       "tags": [
-        "手表",
-        "腕表",
-        "金属",
-        "钢",
-        "蓝",
-        "产品",
-        "静物"
+        "watch",
+        "wristwatch",
+        "steel",
+        "metal",
+        "blue",
+        "product",
+        "still life"
       ],
-      "guidance": "冷钢/深蓝占大面积，暖木色只占小面积；金属用锐利白色高光、深蓝阴影和低饱和过渡。",
+      "guidance": "Use broad areas of steel blue, restrained wood accents, sharp white reflections and desaturated transitions into navy shadows.",
       "origin": "self-work:work.phase4.01_watch"
     },
     {
       "id": "ref.palette.twilight-sunset",
       "kind": "palette",
-      "title": "暮色紫橙",
+      "title": "Orange twilight",
       "tags": [
-        "夕阳",
-        "落日",
-        "晚霞",
-        "海",
-        "天空",
-        "黄昏"
+        "sunset",
+        "sundown",
+        "sea",
+        "ocean",
+        "sky",
+        "dusk",
+        "evening"
       ],
-      "guidance": "天空从近黑紫到玫紫到橙金过渡，海用低一点饱和的紫蓝；小面积亮金做视觉重心。",
+      "guidance": "Graduate from deep violet through rose to orange gold. Cool the sea and concentrate gold at the focal point.",
       "origin": "self-work:work.sunset-ocean"
     },
     {
       "id": "ref.palette.alpine-dawn",
       "kind": "palette",
-      "title": "高山晨蓝",
+      "title": "Alpine dawn",
       "tags": [
-        "雪",
-        "山",
-        "湖",
-        "清晨",
-        "冬",
-        "冰",
-        "蓝"
+        "mountain",
+        "snow",
+        "alpine",
+        "dawn",
+        "ice",
+        "lake"
       ],
-      "guidance": "雪用偏冷暖蓝而非纯白；山影层从深蓝灰到浅灰蓝；一点暖金放在太阳/雪缘。",
+      "guidance": "Model snow in cool blues with warm gold along lit edges. Layer mountains from deep slate to pale blue.",
       "origin": "self-work:work.phase4.07_snow_lake"
     },
     {
       "id": "ref.palette.rain-night",
       "kind": "palette",
-      "title": "雨夜冷蓝 + 霓虹暖点",
+      "title": "City after rain",
       "tags": [
-        "雨",
-        "夜",
-        "城市",
-        "街道",
-        "霓虹",
-        "灯",
-        "潮湿"
+        "city",
+        "street",
+        "night",
+        "rain",
+        "neon",
+        "wet"
       ],
-      "guidance": "建筑/天幕以深蓝黑压底，暖黄窗灯与青/粉霓虹只做小面积亮点；湿地反射压暗并打碎。",
+      "guidance": "Set warm windows and sparse cyan and pink neon against blue-black buildings. Break up and darken wet reflections.",
       "origin": "self-work:work.phase4.05_rain_city"
     },
     {
       "id": "ref.palette.forest-mist",
       "kind": "palette",
-      "title": "晨雾灰绿",
+      "title": "Forest mist",
       "tags": [
-        "森林",
-        "雾",
-        "树",
-        "晨",
-        "林",
-        "绿"
+        "mist",
+        "forest",
+        "pine",
+        "tree",
+        "woods",
+        "fog"
       ],
-      "guidance": "用低饱和灰绿，越远越灰越淡；太阳光柱用米白，前景树干压到最深，保持空气透视。",
+      "guidance": "Fade gray greens with distance. Use ivory shafts of light behind very dark foreground trunks.",
       "origin": "self-work:work.phase4.04_forest"
     },
     {
       "id": "ref.palette.limited-print",
       "kind": "palette",
-      "title": "三色套印限制",
+      "title": "Limited print",
       "tags": [
-        "木刻",
-        "版画",
-        "海报",
-        "套色",
-        "极简",
-        "剪纸"
+        "print",
+        "woodcut",
+        "poster",
+        "limited palette"
       ],
-      "guidance": "选 3–4 个实色（纸色、墨色、一个暖点）并让明度层次承担体积；别用很多渐变色。",
+      "guidance": "Choose three or four solid colors, including paper, ink and a warm accent. Separate planes with value.",
       "origin": "verified:woodcut-study"
     },
     {
       "id": "ref.composition.center-icon",
       "kind": "composition",
-      "title": "中心图标式焦点",
+      "title": "Centered icon",
       "tags": [
-        "手表",
-        "产品",
-        "海报",
-        "居中",
-        "图标",
-        "徽章",
-        "静物"
+        "watch",
+        "product",
+        "icon",
+        "emblem",
+        "symmetry"
       ],
-      "guidance": "主体居中、左右对称，四周留黑/留白；用同心环和一个小色点做次级节奏。",
+      "guidance": "Center a symmetrical subject in open space. Introduce concentric rhythms and one small spot of color.",
       "origin": "self-work:work.phase4.01_watch"
     },
     {
       "id": "ref.composition.rule-thirds",
       "kind": "composition",
-      "title": "地平线三分 + 左右平衡",
+      "title": "Offset horizon",
       "tags": [
-        "夕阳",
-        "海",
-        "日落",
-        "风景",
-        "山",
-        "湖"
+        "sea",
+        "sunset",
+        "shore",
+        "beach",
+        "ocean"
       ],
-      "guidance": "地平线放 0.56 或 0.6，太阳偏右，前景主体偏左；别把所有东西塞到画面正中。",
+      "guidance": "Place the horizon around 56 to 60 percent down, offset the sun to the right and balance it with a left foreground mass.",
       "origin": "self-work:work.sunset-ocean"
     },
     {
       "id": "ref.composition.leading-lines",
       "kind": "composition",
-      "title": "消失点/引导线",
+      "title": "Leading lines",
       "tags": [
-        "街道",
-        "建筑",
-        "道路",
-        "桥",
-        "长廊",
-        "透视",
-        "城市"
+        "road",
+        "street",
+        "city",
+        "alley",
+        "perspective"
       ],
-      "guidance": "两侧建筑/道路边线向一个消失点收，近大远小；中轴留一条亮路面或虚线引眼。",
+      "guidance": "Converge buildings and road edges on one vanishing point. Guide the eye with a light path or lane markings.",
       "origin": "verified:phase3-street"
     },
     {
       "id": "ref.composition.reflection",
       "kind": "composition",
-      "title": "水面镜像 + 前景破对称",
+      "title": "Water reflection",
       "tags": [
-        "湖",
-        "海",
-        "倒影",
-        "雪山",
-        "镜面",
-        "水"
+        "lake",
+        "reflection",
+        "mirror",
+        "mountain",
+        "water"
       ],
-      "guidance": "主体和倒影上下镜像，倒影降对比/加水平扰动；前景一块石头或草打破完全对称。",
+      "guidance": "Mirror the main form across the waterline, lower its contrast and add horizontal displacement. Interrupt symmetry with a rock or grass.",
       "origin": "self-work:work.phase4.07_snow_lake"
     },
     {
       "id": "ref.composition.window-frame",
       "kind": "composition",
-      "title": "窗框作为画中画",
+      "title": "Window frame",
       "tags": [
-        "窗",
-        "室内",
-        "房间",
-        "窗台",
-        "窗外",
-        "门"
+        "window",
+        "door",
+        "room",
+        "interior"
       ],
-      "guidance": "窗框/门框包住最亮的外部景色；内墙暗，窗外亮；窗光/窗格投到室内地面做对应影子。",
+      "guidance": "Frame the brightest exterior with dark walls. Project corresponding pane shadows onto the floor.",
       "origin": "self-work:work.phase4.08_interior"
     },
     {
       "id": "ref.composition.focal-hierarchy",
       "kind": "composition",
-      "title": "大—中—小三级焦点",
+      "title": "Focal hierarchy",
       "tags": [
-        "复杂",
-        "场景",
-        "街角",
-        "热闹",
-        "叙事"
+        "subject",
+        "focus",
+        "composition",
+        "foreground"
       ],
-      "guidance": "先放一个大块主体，再 2 个中景，再散点小细节；每级只对一种明度或色相负责。",
+      "guidance": "Place a large focal mass before two middle-distance shapes and small accents. Differentiate each scale with a value or hue.",
       "origin": "verified:phase7-group"
     },
     {
       "id": "ref.tech.edge-hatch",
       "kind": "technique",
-      "title": "木刻：刻刀排线与硬边",
+      "title": "Edge hatching",
       "tags": [
-        "木刻",
-        "版画",
-        "刻刀",
-        "套色",
-        "印刷"
+        "woodcut",
+        "print",
+        "poster",
+        "hatching"
       ],
       "styles": [
         "woodcut"
       ],
-      "guidance": "先压平成 4 级明度并选实色，再用同向/交叉排线画中间调，主体轮廓留硬边与缺口，最后叠纸张颗粒；不要仅换色。",
+      "guidance": "Reduce to four values. Hatch the midtones, vary crisp and broken contours, then add paper grain.",
       "origin": "algo:work.phase4.04_forest+style_woodcut"
     },
     {
       "id": "ref.tech.ink-wash",
       "kind": "technique",
-      "title": "水墨：晕染、软边、留白",
+      "title": "Ink wash",
       "tags": [
-        "水墨",
-        "留白",
-        "宣纸",
-        "墨",
-        "晕染"
+        "ink",
+        "brush",
+        "wash",
+        "landscape"
       ],
       "styles": [
         "ink"
       ],
-      "guidance": "用大范围模糊墨色 + 局部浓墨边；最亮 20–30% 直接留纸白；纸纤维与轻颗粒叠在最后。",
+      "guidance": "Contrast diffuse ink with a few dense edges. Keep the lightest 20 to 30 percent as bare paper. Finish with fine paper fibers.",
       "origin": "algo:style_ink"
     },
     {
       "id": "ref.tech.papercut-layers",
       "kind": "technique",
-      "title": "剪纸：平面分层 + 剪影投影",
+      "title": "Cut paper",
       "tags": [
-        "剪纸",
-        "叠层",
-        "纸雕",
-        "镂空"
+        "papercut",
+        "cut paper",
+        "paper",
+        "collage"
       ],
       "styles": [
         "papercut"
       ],
-      "guidance": "把明度压成 3–4 层平面，每层剪影向右下偏移出阴影，接缝留浅纸色细边；最后加纸纹。",
+      "guidance": "Use three or four planes. Offset shadows down and right. Keep a fine pale edge at seams before adding paper texture.",
       "origin": "algo:style_papercut"
     },
     {
       "id": "ref.tech.pixel-grid",
       "kind": "technique",
-      "title": "像素：硬网格 + 小色板",
+      "title": "Pixel grid",
       "tags": [
-        "像素",
-        "复古",
-        "游戏",
-        "网格"
+        "pixel",
+        "pixels",
+        "retro",
+        "game"
       ],
       "styles": [
         "pixel"
       ],
-      "guidance": "缩到长边约 120–160 格，用 BOX 下采样后限 16–24 色（可轻微 Bayer 抖动），再最近邻放大，禁止抗锯齿。",
+      "guidance": "Box-filter to 120 to 160 cells on the long side, limit to 16 to 24 colors with optional light Bayer dithering, then upscale by nearest neighbor.",
       "origin": "algo:style_pixel"
     },
     {
       "id": "ref.tech.fbm-fog",
       "kind": "technique",
-      "title": "fbm 雾/云/光的空气透视",
+      "title": "Layered fog",
       "tags": [
-        "雾",
-        "云",
-        "森林",
-        "山",
-        "烟",
-        "空气透视",
-        "晨雾"
+        "mist",
+        "fog",
+        "haze",
+        "forest"
       ],
-      "guidance": "多层 fbm 做低对比雾带；远层降低对比并混入天空色，太阳方向加径向光柱，不把所有层画同样清晰。",
+      "guidance": "Build low-contrast fog bands from layered fbm. Mix distant forms into the sky color. Radiate light shafts from the sun.",
       "origin": "verified:phase1-m5+phase4-forest"
     },
     {
       "id": "ref.tech.soft-light",
       "kind": "technique",
-      "title": "软阴影 + AO 让室内落地",
+      "title": "Soft light",
       "tags": [
-        "室内",
-        "房间",
-        "家具",
-        "地板",
-        "光影",
-        "窗光"
+        "interior",
+        "room",
+        "window",
+        "shadow"
       ],
-      "guidance": "主光用软的 SDF 阴影，近距离补 4 层 AO；窗框/窗格投到地板和墙上，暗部留一点冷补光。",
+      "guidance": "Use soft SDF shadows and four layers of near-field ambient occlusion. Project window frames onto walls and floors, retaining cool fill.",
       "origin": "verified:phase4-interior"
     },
     {
       "id": "ref.palette.generic-contrast",
       "kind": "palette",
-      "title": "通用：明度主导的 60/30/10",
+      "title": "Value contrast",
       "tags": [
-        "通用"
+        "general"
       ],
       "fallback": true,
-      "guidance": "先定明度大块，再定主色60%、辅色30%、强调色10%；冷暖各有职责，别让所有颜色同权。",
+      "guidance": "Block in values before allocating 60 percent to the base color, 30 to a supporting color and 10 to accents.",
       "origin": "verified:phase4-retrospective"
     },
     {
       "id": "ref.composition.generic-hierarchy",
       "kind": "composition",
-      "title": "通用：三级焦点，先大后小",
+      "title": "Hierarchy",
       "tags": [
-        "通用"
+        "general"
       ],
       "fallback": true,
-      "guidance": "先画一个大块焦点，再放一到两个次级形体；背景低对比，主体明暗/形状最清楚，别平均分配细节。",
+      "guidance": "Lead with one large focus and one or two secondary forms. Lower background contrast and reserve the clearest detail for the subject.",
       "origin": "verified:phase4-retrospective"
     },
     {
       "id": "ref.tech.generic-layering",
       "kind": "technique",
-      "title": "通用：形+明暗→质感→光",
+      "title": "Layering",
       "tags": [
-        "通用"
+        "general"
       ],
       "fallback": true,
-      "guidance": "先用简洁的 SDF/遮罩把形和明暗关系画对，再加一层材质/纹理，最后才叠高光、雾与颗粒。不要一开始堆噪声。",
+      "guidance": "Establish form and value with SDFs or masks, add material texture and finish with highlights, haze and grain.",
       "origin": "verified:phase4-retrospective"
     }
   ]

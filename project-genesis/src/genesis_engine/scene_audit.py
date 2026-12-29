@@ -3,6 +3,8 @@ No edits, no model calls. Uses actual rendered part masks/layer alpha plus
 geometric properties; layer ids are not used for pass/fail except as human
 labels in evidence. Uncertain cases are 'review', not pass/fail."""
 from __future__ import annotations
+
+from .lexicon import ZH
 import re, math, copy
 import numpy as np
 from .core import render_gvl
@@ -14,14 +16,14 @@ LONG_HAIR = {'long', 'long_hair', 'flow', 'flowing'}
 def infer_intent(prompt):
     """General semantic features; not a whole-sentence switch. Caller may override."""
     p = str(prompt or '').lower()
-    no_occl = bool(re.search(r'(无遮挡|不遮挡|不被.{0,5}遮|没有被.{0,5}遮|unobstructed|not\s+(?:occluded|blocked|hidden))', p))
-    intended_occl = (not no_occl) and bool(re.search(r'(太阳|日).{0,14}(?:被|在).{0,14}(?:遮挡|遮住|挡住|后面|身后|背后)|sun.{0,28}(?:behind|hidden|blocked|occluded)', p))
-    sea = bool(re.search(r'海|sea\b|ocean|coast|beach|shore', p))
-    sunset = bool(re.search(r'夕阳|落日|日落|晚霞|sunset|sundown|golden hour', p))
-    return {'people_expected': 2 if re.search(r'一男一女|男女|双人|两人|一男一女|two people|couple|man and woman|man and a woman', p) else None,
-            'long_hair_expected': bool(re.search(r'长发|long[- ]hair', p)),
+    no_occl = bool(re.search(ZH["scene_audit"]["unblocked"], p))
+    intended_occl = (not no_occl) and bool(re.search(ZH["scene_audit"]["intended"], p))
+    sea = bool(re.search(ZH["scene_audit"]["sea"], p))
+    sunset = bool(re.search(ZH["scene_audit"]["sunset"], p))
+    return {'people_expected': 2 if re.search(ZH["scene_audit"]["couple"], p) else None,
+            'long_hair_expected': bool(re.search(ZH["scene_audit"]["long_hair"], p)),
             'sea_expected': sea, 'sunset_expected': sunset,
-            'no_mountain_expected': bool(re.search(r'无山|没有山|不见山|no mountains?|without mountains?', p)),
+            'no_mountain_expected': bool(re.search(ZH["scene_audit"]["no_mountain"], p)),
             'sun_occlusion_intended': intended_occl}
 
 def _walk_figs(layers):

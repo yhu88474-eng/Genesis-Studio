@@ -190,9 +190,9 @@ test('plan streams through ctx.llm.stream, applies UI settings, records usage an
   const boot = await svc.bootstrap()
   if (!boot.engine.ready) { t.skip(`Python engine unavailable: ${boot.engine.probe}`); return }
 
-  const record = await svc.plan({ prompt: '一场日落', seed: 11, width: 128, height: 96, supersample: 1, forceGeneric: true })
+  const record = await svc.plan({ prompt: 'a sunset', seed: 11, width: 128, height: 96, supersample: 1, forceGeneric: true })
   assert.equal(record.status, 'done')
-  assert.equal(record.prompt, '一场日落')
+  assert.equal(record.prompt, 'a sunset')
   assert.equal(record.gvl.name, 'llm-tiny')
   assert.equal(record.gvl.seed, 11, 'UI seed overrides the planned spec')
   assert.equal(record.width, 128)
@@ -214,7 +214,7 @@ test('plan streams through ctx.llm.stream, applies UI settings, records usage an
   assert.match(call.system, /GVL 1\.1/)
   assert.equal(call.messages[0].role, 'user')
   assert.equal(call.messages[0].content[0].type, 'text')
-  assert.match(call.messages[0].content[0].text, /一场日落/)
+  assert.match(call.messages[0].content[0].text, /a sunset/)
   assert.match(call.messages[0].content[0].text, /128×96/)
   assert.ok(call.signal instanceof AbortSignal)
 
@@ -222,7 +222,7 @@ test('plan streams through ctx.llm.stream, applies UI settings, records usage an
   ctx.registry.set('llm', badLlm)
   let failed
   try {
-    await svc.plan({ prompt: '坏规划', seed: 3, width: 96, height: 64, supersample: 1 })
+    await svc.plan({ prompt: 'invalid plan', seed: 3, width: 96, height: 64, supersample: 1 })
     assert.fail('planning should have failed')
   } catch (error) {
     failed = error
@@ -233,7 +233,7 @@ test('plan streams through ctx.llm.stream, applies UI settings, records usage an
   assert.equal(failed.record.errorStage, 'plan')
   assert.equal(failed.record.versions.length, 0)
   assert.equal(failed.record.gvl, null)
-  assert.match(failed.record.error, /没有返回合法的 GVL JSON/)
+  assert.match(failed.record.error, /returned invalid GVL JSON/)
   assert.equal(failed.record.planner.model, 'deepseek-flash')
 
   const afterFail = await svc.bootstrap()
@@ -243,20 +243,20 @@ test('plan streams through ctx.llm.stream, applies UI settings, records usage an
   const retried = await svc.retry(failed.record.id)
   assert.equal(retried.id, failed.record.id)
   assert.equal(retried.status, 'done')
-  assert.equal(retried.prompt, '坏规划')
+  assert.equal(retried.prompt, 'invalid plan')
   assert.equal(retried.versions.length, 1)
   assert.equal(retried.versions[0].reason, 'plan')
   assert.deepEqual(pngDims(await fsp.readFile(path.join(boot.engine.dataDir, retried.image))), { width: 96, height: 64 })
 
   const errorLlm = makeLlm([{ type: 'finish', reason: { kind: 'error', failure: { message: 'boom', code: 'X' } } }])
   ctx.registry.set('llm', errorLlm)
-  await assert.rejects(svc.plan({ prompt: '会报错' }), (error) => error.code === 'PLAN_ERROR' && error.record?.status === 'error')
+  await assert.rejects(svc.plan({ prompt: 'force error' }), (error) => error.code === 'PLAN_ERROR' && error.record?.status === 'error')
 })
 
 test('plan without an LLM service fails cleanly with NO_LLM and creates no record', async () => {
   const svc = new GenesisService(makeCtx(), configFor('no-llm'))
   const before = (await svc.bootstrap()).records.length
-  await assert.rejects(svc.plan({ prompt: '没有模型' }), (error) => error.code === 'NO_LLM' && /ctx\.llm/.test(error.message))
+  await assert.rejects(svc.plan({ prompt: 'no model' }), (error) => error.code === 'NO_LLM' && /ctx\.llm/.test(error.message))
   const after = await svc.bootstrap()
   assert.equal(after.records.length, before)
 })
@@ -269,7 +269,7 @@ test('a good planner JSON that the Python engine rejects leaves a retryable erro
 
   let failed
   try {
-    await svc.plan({ prompt: '会渲染失败' })
+    await svc.plan({ prompt: 'render failure' })
     assert.fail('render should have failed')
   } catch (error) {
     failed = error
@@ -278,7 +278,7 @@ test('a good planner JSON that the Python engine rejects leaves a retryable erro
   assert.ok(failed.record)
   assert.equal(failed.record.status, 'error')
   assert.equal(failed.record.errorStage, 'render')
-  assert.match(failed.record.error, /渲染失败/)
+  assert.match(failed.record.error, /render failed/)
   assert.equal(failed.record.versions.length, 1)
   assert.equal(failed.record.gvl.name, 'broken-engine-expr')
   assert.equal(failed.record.image, null)

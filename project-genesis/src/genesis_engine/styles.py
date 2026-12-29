@@ -9,6 +9,8 @@ cut shadows; pixel = a hard grid + small indexed palette.
 
 from __future__ import annotations
 
+from .lexicon import ZH
+
 import math
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
@@ -17,17 +19,17 @@ from . import styles_v1 as _styles_v1
 
 STYLE_IDS = ("none", "woodcut", "ink", "papercut", "pixel", "scifi", "abstract", "watercolor", "oil", "cel", "minimal")
 STYLE_LABELS = {
-    "none": ("原样", "Original"),
-    "woodcut": ("套色木刻", "Woodcut"),
-    "ink": ("水墨留白", "Ink wash"),
-    "papercut": ("剪纸叠层", "Papercut"),
-    "pixel": ("像素画", "Pixel art"),
-    "scifi": ("科幻概念", "Sci-fi concept"),
-    "abstract": ("抽象构成", "Abstract composition"),
-    "watercolor": ("水彩", "Watercolor"),
-    "oil": ("厚涂油画", "Impasto oil"),
-    "cel": ("漫画赛璐璐", "Cel comic"),
-    "minimal": ("极简平面", "Minimal flat"),
+    "none": (ZH["styles"]["none"], "Original"),
+    "woodcut": (ZH["styles"]["woodcut"], "Woodcut"),
+    "ink": (ZH["styles"]["ink"], "Ink wash"),
+    "papercut": (ZH["styles"]["papercut"], "Papercut"),
+    "pixel": (ZH["styles"]["pixel"], "Pixel art"),
+    "scifi": (ZH["styles"]["scifi"], "Sci-fi concept"),
+    "abstract": (ZH["styles"]["abstract"], "Abstract composition"),
+    "watercolor": (ZH["styles"]["watercolor"], "Watercolor"),
+    "oil": (ZH["styles"]["oil"], "Impasto oil"),
+    "cel": (ZH["styles"]["cel"], "Cel comic"),
+    "minimal": (ZH["styles"]["minimal"], "Minimal flat"),
 }
 
 

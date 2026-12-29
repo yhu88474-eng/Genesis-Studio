@@ -1,6 +1,6 @@
 # Genesis Studio
 
-**Created by [@yhu88474-eng](https://github.com/yhu88474-eng)** · Experimental 0.1.0 · [MIT](LICENSE)
+**Created by [@yhu88474-eng](https://github.com/yhu88474-eng)** · Experimental 0.2.0 · [MIT](LICENSE)
 
 [Install](dsh-genesis/README.md) · [Gallery](docs/GALLERY.md) · [Discussions](https://github.com/yhu88474-eng/Genesis-Studio/discussions) · [Contribute](CONTRIBUTING.md) · [Download ZIP](https://github.com/yhu88474-eng/Genesis-Studio/archive/refs/heads/main.zip)
 
@@ -43,9 +43,15 @@ Text planning can send your description to the host model and incur charges. Dir
 
 See the [installation guide](dsh-genesis/README.md) and [first edit](dsh-genesis/docs/DETAIL.md). Need help? [Ask a question](https://github.com/yhu88474-eng/Genesis-Studio/discussions/categories/q-a) or [report a reproducible bug](https://github.com/yhu88474-eng/Genesis-Studio/issues/new/choose).
 
+## Change the interface language
+
+Open **Genesis Studio** and use **Language** at the top of the canvas. English is ready on first launch. Choose Simplified Chinese, Hindi, Spanish or French at any time. All five language packs ship with the plugin. The other four load locally on demand, so switching does not require a download, a model request or a new render.
+
+The editor keeps your draft and remembers your selection on this device when local storage is available. The language setting changes the interface only. It leaves prompts and saved scenes untouched. Local voice input still uses Mandarin, and technical diagnostics are in English.
+
 ## Scope and verification
 
-This experimental 0.1.0 release focuses on procedural illustration. Poses, contact, occlusion and perspective in unfamiliar scenes remain challenging. The [Blender garage study](project-genesis/experiments/round58/README.md) runs independently. The project does not ship general text-to-image model weights.
+This experimental 0.2.0 release focuses on procedural illustration. Poses, contact, occlusion and perspective in unfamiliar scenes remain challenging. The [Blender garage study](project-genesis/experiments/round58/README.md) runs independently. The project does not ship general text-to-image model weights.
 
 Run `python tools/verify.py` with Node.js 24 on PATH for engine and plugin checks. For a slower, serial RGB comparison of all eight presets through the plugin service, use `GENESIS_PYTHON="$(command -v python)" node tools/check-presets.mjs` in the activated environment. These tests do not call a paid model.
 

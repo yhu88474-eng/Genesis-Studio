@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises'
+const languages = new Set(['en', 'fr', 'es', 'hi', 'zh'])
 /**
  * Genesis host half. It contributes one authenticated exact HTTP route,
  * `/api/genesis`, used by the Genesis Studio sidebar page:
- *  - POST JSON actions (bootstrap, plan, render, retry, rollback, rate,
+ *  - POST JSON actions (language, bootstrap, plan, render, retry, rollback, rate,
  *    favorite, delete, preset);
  *  - GET assets (record image, preset thumbnail, PNG/GVL downloads).
  *
@@ -31,10 +33,10 @@ async function readJsonBody(request) {
   try {
     payload = await request.json()
   } catch {
-    throw new Error('请求正文不是有效的 JSON。')
+    throw new Error('Request body is not valid JSON.')
   }
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
-    throw new Error('请求正文必须是 JSON 对象。')
+    throw new Error('Request body must be a JSON object.')
   }
   return payload
 }
@@ -105,7 +107,7 @@ export function createGenesisRouteHandler(service) {
             headers: { 'content-type': file.mediaType, 'content-length': String(file.data.length) },
           }), file.filename)
         }
-        return jsonResponse({ ok: false, error: { code: 'NOT_FOUND', message: '未知的 GET 请求。' } }, 404)
+        return jsonResponse({ ok: false, error: { code: 'NOT_FOUND', message: 'Unknown GET request.' } }, 404)
       } catch (error) {
         return errorResponse(error, error?.code === 'NOT_FOUND' ? 404 : 400)
       }
@@ -124,6 +126,12 @@ export function createGenesisRouteHandler(service) {
 
     try {
       switch (payload.action) {
+        case 'language': {
+          if (!languages.has(payload.id)) return errorResponse({ code: 'BAD_LANGUAGE', message: 'Unsupported language.' }, 400)
+          const url = new URL('./locale/' + payload.id + '.json', import.meta.url)
+          const { messages } = JSON.parse(await readFile(url, 'utf8'))
+          return jsonResponse({ ok: true, value: messages })
+        }
         case 'bootstrap':
           return jsonResponse({ ok: true, value: await service.bootstrap() })
         case 'preset':
@@ -145,7 +153,7 @@ export function createGenesisRouteHandler(service) {
         case 'delete':
           return jsonResponse({ ok: true, value: await service.delete(payload.id) })
         default:
-          return errorResponse({ code: 'BAD_ACTION', message: `未知操作 ${JSON.stringify(payload.action)}。` })
+          return errorResponse({ code: 'BAD_ACTION', message: `Unknown action ${JSON.stringify(payload.action)}.` })
       }
     } catch (error) {
       return errorResponse(error, 200)

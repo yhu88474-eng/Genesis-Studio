@@ -1,8 +1,8 @@
 {
   "name": "dsh-genesis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Genesis Studio — 在 DeepSeek Harness 内用 GVL 场景语言创作图片：DeepSeek 账号模型规划 JSON，自研 numpy+Pillow 引擎本地渲染，含预设、编辑器、历史与版本回滚。",
+  "description": "Draw editable GVL scenes locally with eight offline presets. Optional DeepSeek planning may use your account quota.",
   "license": "MIT",
   "type": "module",
   "exports": {

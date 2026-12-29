@@ -23,7 +23,7 @@ test('client module registers dictionaries, a sidebar launcher and a main page',
     useEffect() {},
     useMemo(fn) { return fn() },
     useRef(value) { return { current: value } },
-    useState(value) { return [value, () => {}] },
+    useState(value) { return [typeof value === 'function' ? value() : value, () => {}] },
   }
   const plugin = loaded.factory((name) => {
     if (name === 'react') return fakeReact
@@ -38,7 +38,7 @@ test('client module registers dictionaries, a sidebar launcher and a main page',
     locale: {
       register(namespace, values) {
         assert.equal(namespace, 'genesis')
-        dictionaries.zh = values.zh
+        assert.equal(values.zh, undefined)
         dictionaries.en = values.en
         return () => {}
       },
@@ -53,6 +53,18 @@ test('client module registers dictionaries, a sidebar launcher and a main page',
     },
   }
   plugin.apply(ctx)
+  const fields = (s) => (s.match(/\{[\w.]+\}/g) || []).sort()
+  for (const id of ['en', 'fr', 'zh', 'es', 'hi']) {
+    const { messages } = JSON.parse(await readFile(new URL('../locale/' + id + '.json', import.meta.url), 'utf8'))
+    assert.equal(messages._lang, id)
+    assert.deepEqual(Object.keys(messages).sort(), Object.keys(dictionaries.en).sort())
+    for (const [key, value] of Object.entries(messages)) {
+      assert.ok(typeof value === 'string' && value.trim(), id + ' ' + key)
+      assert.deepEqual(fields(value), fields(dictionaries.en[key]), id + ' ' + key)
+      if (id === 'en') assert.equal(value, dictionaries.en[key], key)
+    }
+    if (id === 'zh') dictionaries.zh = messages
+  }
 
   assert.deepEqual(Object.keys(dictionaries.zh).sort(), Object.keys(dictionaries.en).sort())
   assert.ok(Object.keys(dictionaries.zh).length > 80)
@@ -61,11 +73,11 @@ test('client module registers dictionaries, a sidebar launcher and a main page',
     assert.equal(typeof dictionaries.zh[key], 'string')
   }
   assert.match(dictionaries.en['footer.unimplemented'], /inpainting/i)
-  assert.match(dictionaries.zh['footer.unimplemented'], /局部重绘/)
+  assert.notEqual(dictionaries.zh['footer.unimplemented'], dictionaries.en['footer.unimplemented'])
   assert.equal(dictionaries.en._lang, 'en')
   assert.equal(dictionaries.zh._lang, 'zh')
   assert.equal(dictionaries.en.nav, 'Genesis Studio')
-  assert.equal(dictionaries.zh.nav, 'Genesis 画室')
+  assert.notEqual(dictionaries.zh.nav, dictionaries.en.nav)
   for (const key of ['preview.workingReplan', 'preview.workingReplanSub', 'stage.validate', 'preview.imageFailed', 'error.promptTooLong', 'notice.stateCorrupt']) {
     assert.equal(typeof dictionaries.en[key], 'string', `missing en ${key}`)
     assert.equal(typeof dictionaries.zh[key], 'string', `missing zh ${key}`)
@@ -87,7 +99,7 @@ test('client module registers dictionaries, a sidebar launcher and a main page',
   assert.equal(main.options.locale, 'genesis')
   assert.equal(typeof sidebar.options.label, 'function')
   assert.equal(typeof main.component, 'function')
-  assert.equal(sidebar.options.label(), 'nav')
+  assert.equal(sidebar.options.label(), 'Genesis Studio')
 
   // The initial (loading) render must not throw. Hooks are fakes and effects do not run.
   const element = main.component({ t: (key) => key })

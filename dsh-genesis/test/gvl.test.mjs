@@ -49,9 +49,9 @@ test('normalizeSettings fills defaults and validates ranges', () => {
   )
   assert.throws(() => normalizeSettings({ width: 1 }), /64–1536/)
   assert.throws(() => normalizeSettings({ height: 5000 }), /64–1536/)
-  assert.throws(() => normalizeSettings({ supersample: 3 }), /1 或 2/)
+  assert.throws(() => normalizeSettings({ supersample: 3 }), /1 or 2/)
   assert.throws(() => normalizeSettings({ seed: -1 }), /seed/)
-  assert.throws(() => normalizeSettings({ width: 10.5 }), /整数/)
+  assert.throws(() => normalizeSettings({ width: 10.5 }), /integer/)
   assert.equal(normalizeSettings({ seed: '42' }).seed, 42)
 })
 
@@ -72,20 +72,20 @@ test('normalizeGvl accepts a spec string and applies UI overrides', () => {
 })
 
 test('normalizeGvl rejects malformed specs before spending a render', () => {
-  assert.throws(() => normalizeGvl(null), /JSON 对象/)
+  assert.throws(() => normalizeGvl(null), /JSON object/)
   assert.throws(() => normalizeGvl({ ...TINY, gvl: '2.0' }), /"gvl": "1.0"/)
   assert.throws(() => normalizeGvl({ ...TINY, canvas: undefined }), /canvas/)
   assert.throws(() => normalizeGvl({ ...TINY, layers: 'nope' }), /layers/)
   assert.throws(() => normalizeGvl({ ...TINY, layers: [{}] }), /type/)
   assert.throws(() => normalizeGvl({ ...TINY, post: {} }), /post/)
-  assert.throws(() => normalizeGvl('{not json'), /不是合法的 JSON/)
-  assert.throws(() => normalizeGvl({ ...TINY, layers: Array.from({ length: 161 }, () => ({ type: 'solid' })) }), /layers 过多/)
+  assert.throws(() => normalizeGvl('{not json'), /Invalid GVL JSON/)
+  assert.throws(() => normalizeGvl({ ...TINY, layers: Array.from({ length: 161 }, () => ({ type: 'solid' })) }), /Too many layers/)
 })
 
 test('aspect-safe fit keeps the design canvas and maps output size; style ids are validated', () => {
   assert.equal(RENDER_STYLES.length, 11)
   assert.equal(normalizeRenderStyle('woodcut'), 'woodcut')
-  assert.throws(() => normalizeRenderStyle('oil-paint'), /未知画风/)
+  assert.throws(() => normalizeRenderStyle('oil-paint'), /Unknown style/)
   const fitted = normalizeGvl(TINY, { width: 128, height: 128, fit: true, style: 'pixel' })
   assert.deepEqual(fitted.canvas, { width: 96, height: 64, background: '#102030', supersample: 1 })
   assert.deepEqual(fitted.fit, { width: 128, height: 128, mode: 'contain' })
@@ -100,12 +100,12 @@ test('aspect-safe fit keeps the design canvas and maps output size; style ids ar
 
 test('reference experience is whitelisted, style-aware and limited to three', async () => {
   const pack = JSON.parse(await readFile(path.join(workspace, 'project-genesis', 'data', 'reference_pack.json'), 'utf8'))
-  const refs = selectReferences(pack, '极简套色木刻风海报，左侧松树与右侧红月', 'woodcut', 3)
+  const refs = selectReferences(pack, 'Minimal woodcut poster with a pine at left and red moon at right', 'woodcut', 3)
   assert.ok(refs.length <= 3)
   assert.ok(refs.some((ref) => ref.id === 'ref.tech.edge-hatch'))
   const text = formatReferenceContext(refs)
-  assert.match(text, /参考经验/)
-  assert.match(text, /不要照抄/)
+  assert.match(text, /Reference techniques/)
+  assert.match(text, /Do not copy/)
   for (const ref of refs) {
     assert.deepEqual(Object.keys(sanitizeReference(ref)).sort(), Object.keys(ref).sort())
     for (const key of Object.keys(ref)) assert.ok(['id', 'kind', 'title', 'tags', 'guidance', 'origin', 'styles'].includes(key))
@@ -136,10 +136,10 @@ test('parseGvlText tolerates fences, prose, comments and trailing commas', () =>
   const noisy = '// note\n{\n  "gvl": "1.0",\n  "canvas": {"width": 96, "height": 64,},\n  "layers": [],\n}\n'
   assert.deepEqual(parseGvlText(noisy), { gvl: '1.0', canvas: { width: 96, height: 64 }, layers: [] })
   assert.deepEqual(parseGvlText('```\n' + JSON.stringify({ gvl: '1.0', canvas: {}, layers: [] }) + '\n```').gvl, '1.0')
-  assert.throws(() => parseGvlText('I cannot do that.'), /没有返回合法的 GVL JSON/)
-  assert.throws(() => parseGvlText(''), /没有返回任何内容/)
-  assert.throws(() => parseGvlText(undefined), /没有返回文本/)
-  assert.throws(() => parseGvlText('{"gvl": '), /没有返回合法的 GVL JSON/)
+  assert.throws(() => parseGvlText('I cannot do that.'), /returned invalid GVL JSON/)
+  assert.throws(() => parseGvlText(''), /empty response/)
+  assert.throws(() => parseGvlText(undefined), /no text/)
+  assert.throws(() => parseGvlText('{"gvl": '), /returned invalid GVL JSON/)
 })
 
 test('normalizeUsage keeps known counters and fills totalTokens', () => {
@@ -159,11 +159,11 @@ test('stableStringify ignores key order', () => {
 })
 
 test('the planning prompt includes the grammar and the user settings', () => {
-  for (const token of ['gradient', 'field', 'sdf', 'stars', 'text', 'raycast3d', 'post', 'smoothstep', 'sd_circle', 'fbm', 'supersample', '只输出']) {
+  for (const token of ['gradient', 'field', 'sdf', 'stars', 'text', 'raycast3d', 'post', 'smoothstep', 'sd_circle', 'fbm', 'supersample', 'Output only']) {
     assert.ok(PLAN_SYSTEM_PROMPT.includes(token), `prompt should mention ${token}`)
   }
-  const message = buildPlanUserMessage({ prompt: '雪山与湖', width: 128, height: 96, seed: 5, supersample: 1 })
-  assert.match(message, /雪山与湖/)
+  const message = buildPlanUserMessage({ prompt: 'snowy mountains and a lake', width: 128, height: 96, seed: 5, supersample: 1 })
+  assert.match(message, /snowy mountains and a lake/)
   assert.match(message, /128×96/)
   assert.match(message, /seed 5/)
   assert.match(message, /supersample 1/)
@@ -229,4 +229,22 @@ test('finished-work cap ignores failures and drafts, protects newest and favouri
   // 300 failures plus one new success: zero finished works over the cap.
   const failHeavy = [mk('newest2', 'done', 10000), ...Array.from({ length: 300 }, (_, i) => mk(`f-${i}`, 'error', i))]
   assert.deepEqual(pickHistoryEvictions(failHeavy, 300), [])
+})
+
+test('prompt vocabulary remains independent of the selected interface', async () => {
+  const { zh } = await import('../lib/lexicon.js')
+  const { analyzeHumanPlanRequirements, parseCompositionDirectives } = await import('../lib/gvl.js')
+  const carrier = analyzeHumanPlanRequirements(zh.examples.carry)
+  assert.equal(carrier.requiresFigure, true)
+  assert.equal(carrier.requiresHold, true)
+  assert.equal(carrier.holdHandCount, 2)
+  const pair = analyzeHumanPlanRequirements(zh.examples.shoulders)
+  assert.equal(pair.minFigures, 2)
+  assert.ok(pair.contactParts.includes('shoulder'))
+  for (const text of [zh.examples.composition, 'a watch @{watch|center=0.5,0.5|width=0.4|focus=primary}']) {
+    const { directives: [target] } = parseCompositionDirectives(text)
+    assert.deepEqual(target.center, [0.5, 0.5])
+    assert.equal(target.width, 0.4)
+    assert.equal(target.priority, 'primary')
+  }
 })

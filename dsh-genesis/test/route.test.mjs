@@ -120,3 +120,17 @@ test('failed renders still return the failure record alongside the error', async
   assert.equal(result.body.record.errorStage, 'render')
   assert.equal(result.body.error.code, 'RENDER_FAILED')
 })
+
+test('local language route serves only the five bundled catalogs', async () => {
+  for (const id of ['en', 'zh', 'hi', 'es', 'fr']) {
+    const { body } = await post({ action: 'language', id })
+    assert.equal(body.ok, true)
+    assert.equal(body.value._lang, id)
+    assert.ok(body.value['language.label'])
+  }
+  for (const id of ['unknown', 'terms/zh', null, {}, '']) {
+    const { body } = await post({ action: 'language', id })
+    assert.equal(body.ok, false)
+    assert.equal(body.error.code, 'BAD_LANGUAGE')
+  }
+})

@@ -1,3 +1,4 @@
+import { zh } from './lexicon.js'
 import { auditTheoryPlan } from './artCurriculum.js'
 import { analyzeHumanPlanRequirements, PLAN_STRUCTURE_VERSION } from './gvl.js'
 
@@ -15,9 +16,9 @@ export function normalizeSceneSpec(spec, { prompt = '', width, height } = {}) {
   const prioMap = (p) => {
     if (typeof p === 'number') return p === 1 ? 'primary' : p === 2 ? 'secondary' : p === 3 ? 'background' : null
     const s = String(p ?? '').trim().toLowerCase()
-    if (['1', '主', '主要', 'primary', 'main'].includes(s)) return 'primary'
-    if (['2', '次', '次要', 'secondary'].includes(s)) return 'secondary'
-    if (['3', '背景', '环境', 'background', 'env'].includes(s)) return 'background'
+    if (zh.effects.primary.includes(s)) return 'primary'
+    if (zh.effects.secondary.includes(s)) return 'secondary'
+    if (zh.effects.background.includes(s)) return 'background'
     return null
   }
   const sanitizeDetail = (layer) => {
@@ -92,12 +93,12 @@ export function normalizeSceneSpec(spec, { prompt = '', width, height } = {}) {
     if (t.priority === 'primary') report.primaryCount++
   }
   // Only honour image-wide grain/bloom/blur when the prompt actually asks for
-  // that look (negative clauses such as「不要颗粒」do not count). Unrequested
+  // that look. Ignore explicitly negated effects. Unrequested
   // model additions are dropped for new plans; explicit requests keep caps.
-  const intentText = String(prompt).replace(/(?:不要|不用|不|别|没有|无|避免|勿|不需要|去掉|去除)[^，。,.!?；;]{0,14}(?:颗粒|噪点|胶片|泛光|光晕|辉光|模糊|虚化|柔焦|朦胧|bloom|glow|grain|noise|film|blur|bokeh|soft[ -]?focus)/gi, '')
-  const wantsGrain = /颗粒|噪点|胶片|grain|noise|film/i.test(intentText)
-  const wantsBloom = /泛光|光晕|辉光|柔光|bloom|glow|halo/i.test(intentText)
-  const wantsBlur = /模糊|虚化|柔焦|朦胧|blur|bokeh|soft[ -]?focus/i.test(intentText)
+  const intentText = String(prompt).replace(new RegExp(zh.effects.exclude, 'gi'), '')
+  const wantsGrain = new RegExp(zh.effects.grain, 'i').test(intentText)
+  const wantsBloom = new RegExp(zh.effects.bloom, 'i').test(intentText)
+  const wantsBlur = new RegExp(zh.effects.blur, 'i').test(intentText)
   if (Array.isArray(spec.post)) {
     const kept = []
     for (const p of spec.post) {
@@ -121,9 +122,9 @@ export function normalizeSceneSpec(spec, { prompt = '', width, height } = {}) {
   for (const layer of layers) if (isObj(layer) && layer.type === 'stars' && num(layer.count) !== null && layer.count > 40) { layer.count = 40; report.changes.push('stars-cap') }
   // Explicit "N colours" in prompt is preserved as a planning constraint; it is
   // not parsed by object keywords. If set, auto material variation is not added.
-  const m = String(prompt).match(/(?:严格限色|限色|只[用要]?|仅[用要]?)\s*([一二三四五六七八九十两\d]+)\s*色|(\d+)\s*colou?rs?/i)
+  const m = String(prompt).match(new RegExp(zh.effects.palette, 'i'))
   if (m) {
-    const raw = m[1] || m[2]; const map = { '一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10 }
+  const raw = m[1] || m[2]; const map = zh.effects.colorCounts
     report.colorLimit = map[raw] ?? Number(raw)
     if (Number.isFinite(report.colorLimit)) spec.explicitColorLimit = report.colorLimit
   }
@@ -321,39 +322,39 @@ export function evaluateHumanPlanContract(spec, prompt, { checked = false, conne
   }
   const holdPending = holdRequired && holdEvidence.status === 'pending'
   const unverified = !checked && (req.requiresFigure || req.requiresPartContact || req.requiresHold)
-  const partName = {shoulder:'肩部',hand:'手部',arm:'手臂',back:'背部',chest:'胸背',head:'头部',waist:'腰部',knee:'膝部',foot:'脚部',elbow:'肘部'}
+  const partName = { chest: 'chest or back' }
   const issueMessages = issues.concat(actualIssues).map(code => {
-    if (code === 'missing-figure') return '检测到人物但计划缺少 figure 关节层'
-    if (code.startsWith('figure-count-below-')) return 'figure 数量少于要求的 ' + code.slice('figure-count-below-'.length) + ' 个'
-    if (code.startsWith('figure-render-count-below-')) return '实际渲染的 figure 数量少于要求的 ' + code.slice('figure-render-count-below-'.length) + ' 个'
-    if (code.startsWith('missing-part-connection:')) return '指定' + (partName[code.split(':')[1]] ?? code.split(':')[1]) + '接触但缺少对应的 connections（aPart/bPart）'
-    if (code.startsWith('contact-not-verified:')) return (partName[code.split(':')[1]] ?? code.split(':')[1]) + '接触的实际测量未通过（未接触或未能有界对齐）'
-    if (code === 'actual-check-unavailable' || code === 'contract-check-error') return '实际结果检查不可用，不能判定为满足'
-    if (code === 'missing-hold') return '检测到搬/托物体但计划缺少 figure 的 pose.hold 承托'
-    if (code.startsWith('hold-figure-count-below-')) return '承托人物数量少于要求的 ' + code.slice('hold-figure-count-below-'.length) + ' 个'
-    if (code === 'hold-renderer-not-paint2d') return '承托人物不是 paint2d，hold 无法实际驱动手部承托'
-    if (code === 'hold-carrier-invisible') return '承托人物不可见（visible=false 或 opacity<=0）'
-    if (code === 'hold-container-invisible') return '承托人物所在父组不可见'
-    if (code === 'hold-target-missing') return '托物目标缺失（hold.object 未指向存在的 layer/group）'
-    if (code === 'hold-target-ambiguous') return '托物目标 id 不唯一'
-    if (code === 'hold-target-before-figure') return '托物目标在 figure 之前，不能跨层承托'
-    if (code === 'hold-target-out-of-scope') return '托物目标不在 figure 的同/父容器后续直接层中'
-    if (code === 'hold-target-not-object') return '托物目标不能是 figure'
-    if (code === 'hold-target-invisible') return '托物目标不可见（visible=false）'
-    if (code === 'hold-target-transparent') return '托物目标透明（opacity<=0）'
-    if (code === 'hold-invalid-bounds') return 'hold.bounds 无效'
-    if (code === 'hold-missing-hands') return 'hold.hands 为空'
-    if (code === 'hold-invalid-mode') return 'hold 手模式无效'
-    if (code === 'hold-invalid-anchor') return 'hold.anchor 无效'
-    if (code === 'hold-anchor-outside-bounds') return 'hold.anchor 超出目标 bounds'
-    if (code === 'hold-missing-bottom-support') return '承托手缺少 support_bottom（掌托底）'
-    if (code.startsWith('hold-hand-count-conflict-expected-')) return '明确手数要求与 hold.hands 数量冲突（要求 ' + code.slice('hold-hand-count-conflict-expected-'.length) + ' 只手）'
-    if (code === 'hold-evidence-pending') return '承托仅有结构数据、尚无实图 hold 证据，待核（不能报通过）'
-    if (code === 'hold-not-verified') return '托物没有实际 hold 应用证据（缺失、被拒绝或不可见）'
-    if (code.startsWith('hold-not-verified:')) return '图 ' + code.slice('hold-not-verified:'.length) + ' 的托物手无实际 hold 应用证据（缺失、被拒绝或不可见）'
+    if (code === 'missing-figure') return 'A person was requested but the articulated figure layer is missing.'
+    if (code.startsWith('figure-count-below-')) return 'Too few figures. Minimum required: ' + code.slice('figure-count-below-'.length)
+    if (code.startsWith('figure-render-count-below-')) return 'Too few figures rendered. Minimum required: ' + code.slice('figure-render-count-below-'.length)
+    if (code.startsWith('missing-part-connection:')) return 'Missing ' + (partName[code.split(':')[1]] ?? code.split(':')[1]) + ' contact in connections (aPart/bPart).'
+    if (code.startsWith('contact-not-verified:')) return (partName[code.split(':')[1]] ?? code.split(':')[1]) + ' contact was not verified after bounded alignment.'
+    if (code === 'actual-check-unavailable' || code === 'contract-check-error') return 'Cannot verify the final image.'
+    if (code === 'missing-hold') return 'The carrier needs a figure hold specification.'
+    if (code.startsWith('hold-figure-count-below-')) return 'Too few carriers. Minimum required: ' + code.slice('hold-figure-count-below-'.length)
+    if (code === 'hold-renderer-not-paint2d') return 'A supported grip requires paint2d.'
+    if (code === 'hold-carrier-invisible') return 'Carrier hidden or transparent.'
+    if (code === 'hold-container-invisible') return 'Carrier parent group hidden.'
+    if (code === 'hold-target-missing') return 'hold.object must reference an existing layer or group.'
+    if (code === 'hold-target-ambiguous') return 'The held object needs a unique id.'
+    if (code === 'hold-target-before-figure') return 'Draw the held object after the figure.'
+    if (code === 'hold-target-out-of-scope') return 'The held object must be a later direct layer in the current or parent container.'
+    if (code === 'hold-target-not-object') return 'A held object cannot be a figure.'
+    if (code === 'hold-target-invisible') return 'The held object is hidden.'
+    if (code === 'hold-target-transparent') return 'The held object is transparent.'
+    if (code === 'hold-invalid-bounds') return 'Invalid hold.bounds.'
+    if (code === 'hold-missing-hands') return 'Missing hold.hands.'
+    if (code === 'hold-invalid-mode') return 'Invalid hand mode.'
+    if (code === 'hold-invalid-anchor') return 'Invalid hold anchor.'
+    if (code === 'hold-anchor-outside-bounds') return 'The hold anchor lies outside the object bounds.'
+    if (code === 'hold-missing-bottom-support') return 'Missing support_bottom grip.'
+    if (code.startsWith('hold-hand-count-conflict-expected-')) return 'Incorrect hand count in hold.hands (required ' + code.slice('hold-hand-count-conflict-expected-'.length) + ').'
+    if (code === 'hold-evidence-pending') return 'Grip planned, awaiting evidence from the rendered image.'
+    if (code === 'hold-not-verified') return 'No verified visible grip in the rendered image.'
+    if (code.startsWith('hold-not-verified:')) return 'Figure ' + code.slice('hold-not-verified:'.length) + ' has no verified visible grip.'
     return code
   })
-  if (unverified) issueMessages.push('尚未执行实际结果检查，不能判定为满足')
+  if (unverified) issueMessages.push('Final image checks have not run. Result unverified.')
   return {
     version: PLAN_STRUCTURE_VERSION, required: req.requiresFigure || req.requiresPartContact || req.requiresHold,
     requirements: { requiresFigure: req.requiresFigure, minFigures: req.minFigures, requiresPartContact: req.requiresPartContact,

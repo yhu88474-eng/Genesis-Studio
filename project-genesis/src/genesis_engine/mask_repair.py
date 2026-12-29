@@ -8,6 +8,8 @@ horizon / shore anchor, add an explicit top-level mask expression. Otherwise
 leave the reference unresolved (so validation still reports it) and record it.
 """
 from __future__ import annotations
+
+from .lexicon import ZH
 import copy, re, math
 import numpy as np
 
@@ -28,8 +30,8 @@ def _walk_layers(layers):
             yield l
             if isinstance(l.get('layers'), list): yield from _walk_layers(l['layers'])
 
-_HORIZON_ANCHOR_WORDS = ('海平线','水平线','水线','地平线','海平面','水天线','horizon','waterline','sealine','sealine','sealevel','水准线')
-_SHORE_ANCHOR_WORDS = ('海岸线','岸线','水岸线','滩线','shoreline','coastline','waterfront','水边线')
+_HORIZON_ANCHOR_WORDS = (*ZH["mask_repair"]["horizon_terms"], 'horizon', 'waterline', 'sealine', 'sealevel')
+_SHORE_ANCHOR_WORDS = (*ZH["mask_repair"]["shore_terms"], 'shoreline', 'coastline', 'waterfront')
 
 def _anchor_y(spec, words, W, H):
     """Read a unique explicit horizontal-kind anchor y. Names are semantic,
@@ -57,7 +59,7 @@ def _horizon_from(spec, W, H):
     if ay is not None: return ay
     for l in _walk_layers(spec.get('layers')):
         nm = (str(l.get('id') or '') + ' ' + str(l.get('name') or '') + ' ' + str(l.get('description') or '')).lower()
-        if 'horizon' not in nm and '海平' not in nm and '地平' not in nm: continue
+        if 'horizon' not in nm and ZH["mask_repair"]["horizon"][0] not in nm and ZH["mask_repair"]["horizon"][1] not in nm: continue
         txt = str(l.get('sdf') or l.get('field') or '')
         m = re.search(r'sd_segment\s*\(\s*x\s*,\s*y\s*,\s*('+_F+r')\s*,\s*('+_F+r')\s*,\s*('+_F+r')\s*,\s*('+_F+r')', txt)
         if m:
@@ -79,7 +81,7 @@ def _shore_y(spec, W, H, horizon):
     vals=[]
     for l in _walk_layers(spec.get('layers')):
         nm = (str(l.get('id') or '') + ' ' + str(l.get('name') or '')).lower()
-        if 'shore' not in nm and '岸' not in nm: continue
+        if 'shore' not in nm and ZH["mask_repair"]["shore"] not in nm: continue
         txt = str(l.get('sdf') or l.get('field') or '')
         for num in re.findall(_F, txt):
             try: n=float(num)
@@ -111,8 +113,8 @@ def repair_anchor_masks(spec):
     def sem(name):
         nm=str(name).lower().replace('_','').replace('-','').replace(' ','')
         base=nm[:-4] if nm.endswith('mask') else nm
-        if base in ('sea','ocean','water','seawater','海','海水','海面'): return 'sea'
-        if base in ('sky','air','天空','天','空'): return 'sky'
+        if base in ('sea','ocean','water','seawater',*ZH["mask_repair"]["sea"]): return 'sea'
+        if base in ('sky','air',*ZH["mask_repair"]["sky"]): return 'sky'
         return None
     # Use the same safe evaluator as the renderer for just this validity/direction test.
     from .core import RenderContext
@@ -124,7 +126,7 @@ def repair_anchor_masks(spec):
         if isinstance(defn,str): txt=defn
         elif isinstance(defn,dict): txt=str(defn.get('sdf') or defn.get('expr') or '')
         else: return False
-        return bool(re.search(r'placeholder|占位|todo|tbd|待补|待定|fixme',txt,re.I))
+        return bool(re.search(ZH["mask_repair"]["placeholder"],txt,re.I))
     def def_value(defn):
         if isinstance(defn,str):
             v=np.clip(np.asarray(ctx.eval(defn),float),0,1)
@@ -287,7 +289,7 @@ def repair_unresolved_masks(spec):
     sea_name='seaMask' if 'seaMask' in masks else next(iter(sea_masks), None)
     layers_now=out.get('layers',[])
     if sea_name and horizons is not None and _shore_y(out,W,H,horizons) is not None:
-        def is_reflect(l): return isinstance(l,dict) and ('reflect' in (str(l.get('id') or '')+' '+str(l.get('name') or '')).lower() or '反光' in str(l.get('name') or ''))
+        def is_reflect(l): return isinstance(l,dict) and ('reflect' in (str(l.get('id') or '')+' '+str(l.get('name') or '')).lower() or ZH["mask_repair"]["reflection"] in str(l.get('name') or ''))
         def is_sea(l): return isinstance(l,dict) and ('sea' in (str(l.get('id') or '')+' '+str(l.get('name') or '')).lower()) and not is_reflect(l)
         for i in range(len(layers_now)-1,-1,-1):
             l=layers_now[i]
@@ -312,7 +314,7 @@ def repair_plan_semantics(spec):
     for l in layers:
         if not isinstance(l,dict) or l.get('type')!='sdf': continue
         nm=label(l); sd=str(l.get('sdf') or '')
-        if any(w in nm for w in ('sand','ground','land','earth','shore','mud','soil','beach','terrain','草','地','岸')):
+        if any(w in nm for w in ('sand','ground','land','earth','shore','mud','soil','beach','terrain',*ZH["mask_repair"]["ground"])):
             m=re.fullmatch(r'\s*y\s*-\s*([0-9]+(?:\.[0-9]+)?)\s*',sd)
             if m:
                 l['sdf']=f'{m.group(1)} - y'; items.append({'action':'flip-ground-sdf','layer':l.get('id') or l.get('name'),'from':sd,'to':l['sdf']})
@@ -342,17 +344,17 @@ def repair_plan_semantics(spec):
         return tuple(map(float,m.groups())) if m else None
     def who(s):
         s=re.sub(r'(?<=[a-z0-9])(?=[A-Z])',' ',str(s)).lower(); z=set()
-        if re.search(r'(?<![a-z])female(?![a-z])|女方|女人|女孩|女生|女性|她',s): z.add('female')
-        if re.search(r'(?<![a-z])male(?![a-z])|男方|男人|男孩|男生|男性|他',s): z.add('male')
+        if re.search(ZH["mask_repair"]["female"],s): z.add('female')
+        if re.search(ZH["mask_repair"]["male"],s): z.add('male')
         return z
-    who_text=who(text); long_requested=('长发' in text or 'long hair' in text or 'long-haired' in text)
+    who_text=who(text); long_requested=(ZH["mask_repair"]["long_hair"] in text or 'long hair' in text or 'long-haired' in text)
     def is_long_fig(f): return str(f.get('paintHair','')).lower() in ('long','long_hair','flow','flowing') or (long_requested and bool(who((str(f.get('id') or '')+' '+str(f.get('name') or '')))&who_text))
     owners=[]
     for i in range(len(layers)-1,-1,-1):
         l=layers[i]
         if not isinstance(l,dict) or l.get('type')!='sdf': continue
         nm=label(l)
-        if not ('hair' in nm or '头发' in nm or '发丝' in nm): continue
+        if not ('hair' in nm or ZH["mask_repair"]["hair"][0] in nm or ZH["mask_repair"]["hair"][1] in nm): continue
         eg=ellipse_geom(l)
         if eg is None: continue
         cx,cy,rx,ry=eg; hit=[]; tall_only=[]
@@ -411,8 +413,8 @@ def repair_plan_semantics(spec):
             if isinstance(l,dict) and any(l.get(k) is True for k in ('occludeWithFigures','behindFigures','occludedByFigures','intentionalSunOcclusion')): return True
         if any(out.get(k) in (True,'intentional','preserve') for k in ('sunOcclusionIntent','sunOcclusion','occludeSun')): return True
         tt=text
-        if re.search(r'unobstruct(?:ed)?|not\s+(?:occluded|blocked)|无遮挡|不遮挡|不被.{0,6}遮挡|避开.{0,6}(?:人体|人物)',tt): return False
-        return bool(re.search(r'sun.{0,24}(?:behind|occluded|blocked|hidden)|太阳.{0,12}(?:被|在).{0,12}(?:遮挡|挡住|后面|身后|背后)|日.{0,5}被.{0,6}(?:挡|遮)',tt))
+        if re.search(ZH["mask_repair"]["visible_sun"],tt): return False
+        return bool(re.search(ZH["mask_repair"]["hidden_sun"],tt))
     disc_i=None; dc=None
     for ii,l in enumerate(layers):
         if not isinstance(l,dict): continue
@@ -464,7 +466,7 @@ def repair_plan_semantics(spec):
                         try: vals.add(float(l['center'][0])*W)
                         except Exception: pass
                     return vals
-                relwords=('sun','glow','shimmer','reflect','glint','halo','反光','倒影','光晕')
+                relwords=('sun','glow','shimmer','reflect','glint','halo',*ZH["mask_repair"]["light"])
                 for ii,l in enumerate(layers):
                     if not isinstance(l,dict): continue
                     nm=(str(l.get('id') or '')+' '+str(l.get('name') or '')).lower()

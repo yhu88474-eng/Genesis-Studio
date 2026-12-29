@@ -3,15 +3,15 @@
  * object/style templates.  A warning is a design check, not an aesthetic oracle. */
 export const ART_CURRICULUM_VERSION = 'round9-v1'
 export const NINE_LESSON_HINTS = Object.freeze([
-  '1 透视：先视点/视平线/消失点；同向平行线在Dz≠0时共VP，平行画面则仍平行；水平方向Dy=0的VP才在视平线，斜向落更高/低消失线，俯仰/滚转移动消失线；近大远小/遮挡按同一相机；风格化畸变须全图一致。',
-  '2 形体：体块→轴→截面→转折；穿插/连接要有体积重叠或共享锚；椭圆截面随轴倾转，不总水平；同一物体拆成同组部件。',
-  '3 解剖：先脊柱/肩带/骨盆/关节链；7.5头身是成人近似、儿童约5–6；透视缩短不能按屏长当真实；同关节共享anchor；人物姿势优先用 figure 骨架/IK 层；屈肘时前侧肱二头肌缩短。',
-  '4 明暗：单主光+不透明漫反射时，n·l≤0只受环境/反光、投影同向、接触处通常最深、反光弱于主光；多光源/镜面/透射可反例，硬软看光源大小，反光可局部更亮。',
-  '5 颜色：光色是加色、颜料是减色（反射通道相乘）；高光偏光色、暗部偏环境、固有色留中间；互补色只做小面积；限色请求优先。',
-  '6 构图：一个primary+次/留白；吸引权重来自对比/面积/孤立/方向，不是三分点；留白是负形；径向/中心/对角按意图选，不把规则当定律。',
-  '7 材质：粗糙度展宽并摊低高光；电介质高光近白，金属F0带固有色；玻璃走透射/折射；纹理尺度随形；别用满屏噪点代替质感。',
-  '8 运动：静态/持续支撑期用支撑域+重心，接触动态可看ZMP/角动量；腾空期没有支撑，用抛物线轨迹、落点和落地时序，不能套静力支撑条件；接触期连接/握持，腾空不画接地。',
-  '9 叙事：一句意图+一个障碍+一个瞬间；视线/手势/遮挡只形成一条主引导；风格化=跨题材一致的比例/边缘/色排取舍，不是加材质或堆道具。',
+  '1 Perspective. Choose one camera and horizon. Parallel lines with depth converge to a shared vanishing point, while those parallel to the picture plane stay parallel. Only horizontal directions vanish on the horizon. Respect tilt, roll, depth, overlap and consistent stylization.',
+  '2 Form. Block out masses, axes, sections and plane changes. Join volumes with overlap or shared anchors. Turn ellipses with their axes. Group related parts.',
+  '3 Anatomy. Start from spine, shoulder girdle, pelvis and articulated limbs. Adults average roughly 7.5 heads, children 5 to 6. Account for foreshortening. Use shared joints and figure IK. Shorten biceps on flexion.',
+  '4 Value. Under one key light, opaque diffuse surfaces facing away receive ambient and reflected light. Align shadows, deepen contact and vary softness with apparent source size. Multiple sources, specular highlights and transmission alter the result.',
+  '5 Color. Mix light additively and pigments subtractively. Tint highlights with the source, shadows with the environment and preserve local color in midtones. Use complementary accents sparingly and honor palette limits.',
+  '6 Composition. Use one primary focus, secondary shapes and deliberate negative space. Direct attention with contrast, area, isolation and direction. Select a radial, centered or diagonal design for the story.',
+  '7 Materials. Roughness broadens highlights. Dielectrics have near-neutral reflections, metals tinted reflectance. Show transmission and refraction through glass. Scale textures with form.',
+  '8 Motion. Check mass over support in static poses. Consider momentum and changing contact during motion. Airborne poses follow ballistic arcs and landing timing without ground contact. Verify grips while hands support objects.',
+  '9 Story. Pick one intention, obstacle and moment. Guide the eye with gaze, gesture and occlusion. Stylize proportion, edges and palette consistently across subjects.',
 ])
 function isObj(v){ return v!==null && typeof v==='object' && !Array.isArray(v) }
 function number(v){ return typeof v==='number' && Number.isFinite(v) ? v : null }

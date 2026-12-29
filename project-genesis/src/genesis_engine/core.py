@@ -993,6 +993,9 @@ def _layer_text(spec, ctx):
     spacing = float(spec.get("spacing", 4)) * scale
     align = spec.get("align", "center")
     text = str(spec.get("text", ""))
+    if spec.get("text_key") == "sign.rain_city" and not text:
+        from .lexicon import ZH
+        text = ZH["sign"]["rain_city"]
     if "tracking" in spec:
         tracking = float(spec["tracking"]) * scale
         lines = text.split("\n")

@@ -511,7 +511,7 @@
     {
       "id": "sign_pink_text",
       "type": "text",
-      "text": "雨\n夜",
+      "text_key": "sign.rain_city",
       "x": 167.0,
       "y": 323.0,
       "font": "songti",

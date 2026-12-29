@@ -9,6 +9,8 @@ Public entry: render_landscape(spec) -> uint8 HxWx3.
 """
 from __future__ import annotations
 
+from .lexicon import ZH
+
 import math
 import re
 import numpy as np
@@ -44,25 +46,26 @@ def parse_prompt(prompt, style="ink"):
     p = str(prompt or "")
     has = lambda *ws: any(w in p for w in ws)
     def neg(*ws):
-        # e.g. 不要雪 / 不画树 / 无树 / 不要画松
-        pat = r'(?:不要|不画|别画|别要|没有|无|去掉|去除)\s*(?:画|一片|一座|一棵|一艘|一颗)?\s*(?:' + '|'.join(ws) + r')'
+        # A negation can precede a classifier and noun.
+        pat = ZH["landscape"]["exclude"] + '|'.join(ws) + r')'
         return bool(re.search(pat, p))
-    snow = has("雪", "冬", "冰", "寒") and not neg("雪", "冬", "冰", "寒")
-    lake = has("湖", "江水", "镜", "倒影", "水面", "水边", "河") and not neg("湖", "水", "河")
-    rain = has("雨") and not neg("雨")
-    mist = has("雾", "烟", "云", "氤氲") and not neg("雾", "云", "烟")
-    night = has("夜", "月", "星", "暮") and not neg("夜", "月", "星")
-    tree = not (has("无树", "不要树", "没有树", "无松", "不画树", "不要松") or neg("树", "松", "松树"))
-    boat = not (has("无舟", "不要舟", "没有船", "无船") or neg("舟", "船", "帆"))
-    sun = has("日出", "朝阳", "阳光", "清晨") and not night and not neg("日出", "朝阳", "阳光")
+    words = ZH["landscape"]
+    snow = has(*words["snow"]) and not neg(*words["snow"])
+    lake = has(*words["lake"]) and not neg(*words["lake_nouns"])
+    rain = has(words["rain"]) and not neg(words["rain"])
+    mist = has(*words["mist"]) and not neg(*words["mist_nouns"])
+    night = has(*words["night"]) and not neg(*words["night_nouns"])
+    tree = not (has(*words["exclude_trees"]) or neg(*words["tree_nouns"]))
+    boat = not (has(*words["exclude_boats"]) or neg(*words["boat_nouns"]))
+    sun = has(*words["sun"]) and not night and not neg(*words["sun_nouns"])
     return {
         "snow": snow, "lake": lake, "rain": rain, "mist": mist, "night": night,
         "tree": tree, "boat": boat, "sun": sun,
-        "tree_explicit": tree and has("松", "树", "林", "森") and not neg("树", "松"),
-        "bird": not neg("鸟", "雁", "鹤", "鹰"),
-        "bird_explicit": has("鸟", "雁", "鹤", "鹰") and not neg("鸟", "雁", "鹤", "鹰"),
-        "boat_explicit": boat and has("舟", "船", "帆"),
-        "autumn": has("秋", "枫", "红叶"), "spring": has("春", "花"),
+        "tree_explicit": tree and has(*words["tree_explicit"]) and not neg(*words["tree_nouns"][:2]),
+        "bird": not neg(*words["bird"]),
+        "bird_explicit": has(*words["bird"]) and not neg(*words["bird"]),
+        "boat_explicit": boat and has(*words["boat_nouns"]),
+        "autumn": has(*words["autumn"]), "spring": has(*words["spring"]),
         "style": style,
     }
 
@@ -166,7 +169,7 @@ def _slope_brush(mask, ridge, u, v, seed, clusters, length, spread=.16, fill=(55
     """Bundled dry-brush strokes aligned down the local ridge fall-line.
 
     Unlike the old free short dashes, each bundle shares a slope direction and
-    is then softened/blended with a noise breakup so it reads as 皴擦, not hair.
+    is then softened/blended with a noise breakup so it reads as dry-brush texture, not hair.
     """
     H, W = mask.shape
     rng = np.random.default_rng(int(seed) & 0x7fffffff)
@@ -336,7 +339,7 @@ def _pine_mask(W, H, seed, crag=None, water=False, anchor=None, tree_height=None
         return (last[0] / ss, last[1] / ss)
 
     def fan(cx, cy, rad, darkness):
-        # 点墨树丛: many small irregular dots, no overlapping circular wash plates
+        # Dotted trees: many small irregular dots, no overlapping circular wash plates
         n = int(rng.integers(64, 114))
         for j in range(n):
             ang = rng.uniform(0, 2 * math.pi)
@@ -495,7 +498,7 @@ def _sky(img, u, v, seed, flags):
             x = int(rng.integers(0, W)); y = int(rng.integers(0, max(1, int(H * .34))))
             a = 0.22 + rng.random() * 0.55
             img[y, x] = img[y, x] * (1 - a) + np.array([.86, .88, .82]) * a
-        if "月" in flags.get("prompt", ""):
+        if ZH["landscape"]["moon"] in flags.get("prompt", ""):
             mx, my, rr = W * .77, H * .19, min(W, H) * .031
             yy, xx = np.mgrid[0:H, 0:W]
             disk = _smooth(rr + 1, rr - 1, np.hypot(xx - mx, yy - my))
@@ -741,13 +744,13 @@ def render_landscape(spec, width=None, height=None, seed=None):
     if flags["tree_explicit"] and layout == 0:
         layout = 2  # the explicit pine/tree prompt still has ground to stand on
 
-    if layout == 0:  # 孤峰高远 · 山脚云海
+    if layout == 0:  # High peak above clouds
         rf = _peaks_ridge(ux, seed + 101, W, H, far=True) + .030
         img = _draw_ridge(img, rf, u, v, seed + 101, .68, far=True, snow=flags["snow"], night=flags["night"])
         r = _spire_ridge(ux, seed, W, H)
         img = _draw_ridge(img, r, u, v, seed + 13, 1.0, far=False, snow=flags["snow"], night=flags["night"])
         img = _cloud_sea(img, u, v, seed, flags, top_base=.585)
-    elif layout == 1:  # 深远 · 两岸夹谷 · 中间空白水路
+    elif layout == 1:  # Valley framing open water
         rf1 = _peaks_ridge(ux, seed + 101, W, H, far=True) + .025
         img = _draw_ridge(img, rf1, u, v, seed + 101, .70, far=True, snow=flags["snow"], night=flags["night"])
         rf2 = _peaks_ridge(ux, seed + 207, W, H, far=True) - .005
@@ -762,7 +765,7 @@ def render_landscape(spec, width=None, height=None, seed=None):
             rng = np.random.default_rng(seed + 801)
             anchors = [float(rng.uniform(.22, .31)), float(rng.uniform(.69, .78))]
             img = _place_trees(img, rg, seed, anchors, W, H, [.145, .13])
-    else:  # 平远 · 叠山 · 疏林
+    else:  # Layered hills and sparse trees
         for i, off in enumerate((.006, .022, .038)):
             rr = _peaks_ridge(ux, seed + 201 + i * 67, W, H, far=True) + off
             img = _draw_ridge(img, rr, u, v, seed + 201 + i * 67, .62 + i * .09, far=True,
@@ -788,7 +791,7 @@ def render_landscape(spec, width=None, height=None, seed=None):
             img = _place_trees(img, shore, seed, anchors, W, H, hfs, sink=.028)
         img = _draw_ridge(img, shore, u, v, seed + 333, .66, far=False, snow=False, night=flags["night"])
 
-    # birds are sparse, layout/seed dependent; no mandatory four; 无鸟/不要鸟 respected
+    # birds are sparse, layout/seed dependent; no mandatory four; bird exclusions respected
     rngb = np.random.default_rng(int(seed) + 777)
     if not flags.get("bird", True):
         nbird = 0

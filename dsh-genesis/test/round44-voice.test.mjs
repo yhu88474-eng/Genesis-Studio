@@ -24,7 +24,7 @@ const CATALOG = {
 }
 const WAV = null // created through the module's encoder in tests
 
-function fakeSpeech(reply = { text: '你好，画室' }) {
+function fakeSpeech(reply = { text: 'hello' }) {
   const calls = []; let lastRequest
   return { calls, catalog: async () => { calls.push('catalog'); return { ok: true, value: CATALOG } },
     transcribe: async (request, signal) => { calls.push('transcribe'); lastRequest = request; return { ok: true, value: reply } }, get lastRequest() { return lastRequest } }
@@ -41,8 +41,8 @@ test('Round44 voice helper: exact local zh provider only, insert preserves origi
   assert.equal(v.pickLocalVoiceProvider({ ...CATALOG, providers: [{ ...CATALOG.providers[0], id: 'other' }] }).error, 'no-provider')
   assert.equal(v.pickLocalVoiceProvider({ ...CATALOG, providers: [{ ...CATALOG.providers[0], languages: ['en'] }] }).error, 'no-zh')
   assert.equal(v.pickLocalVoiceProvider({ ...CATALOG, providers: [{ ...CATALOG.providers[0], preparation: { phase: 'unprepared' } }] }).error, 'not-ready')
-  let r = v.insertTranscript('原文甲乙', 2, 4, '新词', 100); assert.equal(r.ok, true); assert.equal(r.value, '原文新词')
-  r = v.insertTranscript('原文甲乙', 2, 2, '新词', 100); assert.equal(r.value, '原文新词甲乙'); assert.equal(r.caret, 4)
+  let r = v.insertTranscript('ABCD', 2, 4, 'XY', 100); assert.equal(r.ok, true); assert.equal(r.value, 'ABXY')
+  r = v.insertTranscript('ABCD', 2, 2, 'XY', 100); assert.equal(r.value, 'ABXYCD'); assert.equal(r.caret, 4)
   r = v.insertTranscript('12345', 1, 1, 'abcdef', 8); assert.equal(r.ok, false); assert.equal(r.reason, 'too-long')
   const bytes = v.encodeWav16k(new Float32Array([0, 0.5, -0.5])); const dv = new DataView(bytes.buffer)
   assert.equal(new TextDecoder().decode(bytes.subarray(0, 4)), 'RIFF'); assert.equal(new TextDecoder().decode(bytes.subarray(8, 12)), 'WAVE')
@@ -56,13 +56,13 @@ test('Round44 voice flow: explicit local, normal preview→insert only, concurre
   const c = v.createVoiceController({ getSpeech: () => speech, onState: (s) => states.push(s), createCapture: () => fakeCapture(calls, () => bytes) })
   assert.equal(await c.start('normal'), true); assert.equal(c.getState().phase, 'recording')
   assert.equal(await c.start('advanced'), false); assert.equal(speech.calls.filter(x => x === 'catalog').length, 1)
-  assert.equal(await c.stop(), true); assert.equal(c.getState().phase, 'preview'); assert.equal(c.getState().transcript, '你好，画室')
+  assert.equal(await c.stop(), true); assert.equal(c.getState().phase, 'preview'); assert.equal(c.getState().transcript, 'hello')
   assert.deepEqual(speech.calls, ['catalog', 'transcribe'])
   assert.equal(speech.lastRequest.providerId, 'sensevoice-local'); assert.equal(speech.lastRequest.language, 'zh')
   assert.equal(typeof speech.lastRequest.audioBase64, 'string'); assert.ok(speech.lastRequest.audioBase64.length > 0)
   assert.match(source, /renderVoiceControls\('normal'\)/); assert.match(source, /renderVoiceControls\('advanced'\)/)
-  const ins = v.insertTranscript('原文', 1, 1, c.getState().transcript, 100)
-  assert.equal(ins.ok, true); assert.equal(ins.value, '原你好，画室文')
+  const ins = v.insertTranscript('AB', 1, 1, c.getState().transcript, 100)
+  assert.equal(ins.ok, true); assert.equal(ins.value, 'AhelloB')
   assert.equal(speech.calls.length, 2)
   c.complete('inserted', String(ins.added)); assert.equal(c.getState().phase, 'idle'); assert.equal(c.getState().code, 'inserted')
   const handler = source.slice(source.indexOf('function insertVoiceTranscript'), source.indexOf('function renderVoiceControls'))

@@ -81,8 +81,8 @@ def predict_reference_tone(image, model_path=None):
 def apply_craft(image, rules=None, use_learned_tone=False):
     """Apply only the two learned image-level repairs; return (uint8, report).
 
-    - value broadening when p2–p98 is extremely compressed (明度分组)
-    - mild unsharp only when p95 edge energy is extremely low (轮廓/材质边缘)
+    - value broadening when p2–p98 is extremely compressed (value grouping)
+    - mild unsharp only when p95 edge energy is extremely low (edges and textures)
     It never crops, recolors hue, changes text, adds decoration or touches
     hand-authored GVLs unless the caller explicitly sets learnedCraft.
     `use_learned_tone` swaps the hand-set .60 range target for the frozen

@@ -6,6 +6,8 @@ selects one of three canned ink layouts. No boat/bird is added unless the
 prompt explicitly asks for it. Pure-monochrome requests are respected.
 """
 from __future__ import annotations
+
+from .lexicon import ZH
 import math, re
 import numpy as np
 from PIL import Image, ImageFilter
@@ -13,7 +15,7 @@ from .noise import fbm, ridged_fbm
 from .art_theory import mix_light, hsv_shift, perspective_scale, focus_blur, _smooth
 
 def _has(text, words):
-    neg = re.compile(r'(?:不要|不画|别画|别要|没有|无|去掉|去除|不是|非)\s*(?:画|一片|一座|一棵|一个|的)?\s*$')
+    neg = re.compile(ZH["landscape_theory"]["exclude"])
     for w in words:
         for m in re.finditer(re.escape(w), text):
             if not neg.search(text[max(0, m.start()-10):m.start()]): return True
@@ -27,33 +29,33 @@ def _has_en(text, words):
 
 def analyze(prompt):
     p = str(prompt or '')
-    q = p.replace('云海', '')
+    q = p.replace(ZH["landscape_theory"]["sea_of_clouds"], '')
     time = 'day'
-    if _has(p, ['清晨','早晨','朝霞','晨曦','破晓','朝阳','日出']) or _has_en(p, ['dawn','sunrise','morning','daybreak','first light','sunup']): time = 'dawn'
-    elif _has(p, ['黄昏','傍晚','薄暮','暮色','夕暮']) or _has_en(p, ['dusk','twilight','evening']): time = 'dusk'
-    elif _has(p, ['落日','日落','夕阳','晚霞','余晖','夕照']) or _has_en(p, ['sunset','sundown','golden hour']): time = 'sunset'
-    elif _has(p, ['夜','月','星','深夜','午夜','夜空']) or _has_en(p, ['night','nightfall','midnight','moonlit','starlit','starry']): time = 'night'
-    rain = _has(p, ['雨','细雨','小雨','暴雨','雨丝']) or _has_en(p, ['rain','rainy','raining','drizzle','shower'])
-    snow = _has(p, ['雪','大雪','飘雪','积雪']) or _has_en(p, ['snow','snowy','snowfall','snowing'])
-    mist = _has(p, ['雾','薄雾','晨雾','烟雾','氤氲']) or _has_en(p, ['mist','misty','fog','foggy','haze','hazy'])
-    overcast = _has(p, ['阴天','阴云','多云','灰蒙蒙','铅云']) or _has_en(p, ['overcast','cloudy'])
-    mountain = _has(p, ['山','峰','岭','峦','崖','脊','高原']) or _has_en(p, ['mountain','mountains','peak','peaks','ridge','ridges','alpine'])
-    cliff = _has(p, ['崖','峭壁','悬崖']) or _has_en(p, ['cliff','cliffs'])
-    gorge = _has(p, ['峡','谷']) or _has_en(p, ['gorge','canyon','valley'])
-    hill = _has(p, ['丘','山坡','缓坡','丘陵']) or _has_en(p, ['hill','hills'])
-    plain = _has(p, ['平原','草原','原野','草甸','草场','田野','田地','麦田']) or _has_en(p, ['plain','plains','meadow','grassland','prairie','field','fields'])
-    forest = _has(p, ['林','森','树','松','竹','枫']) or _has_en(p, ['forest','wood','woods','tree','trees'])
-    desert = _has(p, ['沙漠','沙丘','戈壁']) or _has_en(p, ['desert','dune','dunes'])
-    lake = _has(q, ['湖','池塘','潭']) or _has_en(p, ['lake','lakes','pond','ponds'])
-    sea = _has(q, ['海','海面','海岸','海滨']) or _has_en(p, ['sea','ocean','coast','shore','beach','bay'])
-    river = _has(p, ['河','江','溪','川','瀑']) or _has_en(p, ['river','stream','creek','waterfall'])
-    mono = _has(p, ['黑白','单色','纯单色','灰度','单墨','只用黑']) or _has_en(p, ['monochrome','grayscale','greyscale','black and white'])
-    autumn = _has(p, ['秋','枫','红叶','金黄']) or _has_en(p, ['autumn','fall foliage'])
-    spring = _has(p, ['春','花','嫩绿']) or _has_en(p, ['spring','blossom','blossoms'])
-    boat = _has(p, ['舟','船','帆']) or _has_en(p, ['boat','boats','sailboat','canoe','sail'])
-    deep_focus = _has(p, ['大景深','深景深','全景清晰','从前到后都清晰']) or _has_en(p, ['deep depth of field','everything in focus'])
-    shallow_focus = _has(p, ['浅景深','背景虚化','虚化背景','背景柔和']) or _has_en(p, ['shallow depth of field','blurred background'])
-    wheat = _has(p, ['麦','麦穗','麦田','麦浪','稻穗','谷穗']) or _has_en(p, ['wheat','wheat field','wheatfield','barley','grain field'])
+    if _has(p, ZH["landscape_theory"]["dawn"]) or _has_en(p, ['dawn','sunrise','morning','daybreak','first light','sunup']): time = 'dawn'
+    elif _has(p, ZH["landscape_theory"]["dusk"]) or _has_en(p, ['dusk','twilight','evening']): time = 'dusk'
+    elif _has(p, ZH["landscape_theory"]["sunset"]) or _has_en(p, ['sunset','sundown','golden hour']): time = 'sunset'
+    elif _has(p, ZH["landscape_theory"]["night"]) or _has_en(p, ['night','nightfall','midnight','moonlit','starlit','starry']): time = 'night'
+    rain = _has(p, ZH["landscape_theory"]["rain"]) or _has_en(p, ['rain','rainy','raining','drizzle','shower'])
+    snow = _has(p, ZH["landscape_theory"]["snow"]) or _has_en(p, ['snow','snowy','snowfall','snowing'])
+    mist = _has(p, ZH["landscape_theory"]["mist"]) or _has_en(p, ['mist','misty','fog','foggy','haze','hazy'])
+    overcast = _has(p, ZH["landscape_theory"]["overcast"]) or _has_en(p, ['overcast','cloudy'])
+    mountain = _has(p, ZH["landscape_theory"]["mountain"]) or _has_en(p, ['mountain','mountains','peak','peaks','ridge','ridges','alpine'])
+    cliff = _has(p, ZH["landscape_theory"]["cliff"]) or _has_en(p, ['cliff','cliffs'])
+    gorge = _has(p, ZH["landscape_theory"]["gorge"]) or _has_en(p, ['gorge','canyon','valley'])
+    hill = _has(p, ZH["landscape_theory"]["hill"]) or _has_en(p, ['hill','hills'])
+    plain = _has(p, ZH["landscape_theory"]["plain"]) or _has_en(p, ['plain','plains','meadow','grassland','prairie','field','fields'])
+    forest = _has(p, ZH["landscape_theory"]["forest"]) or _has_en(p, ['forest','wood','woods','tree','trees'])
+    desert = _has(p, ZH["landscape_theory"]["desert"]) or _has_en(p, ['desert','dune','dunes'])
+    lake = _has(q, ZH["landscape_theory"]["lake"]) or _has_en(p, ['lake','lakes','pond','ponds'])
+    sea = _has(q, ZH["landscape_theory"]["sea"]) or _has_en(p, ['sea','ocean','coast','shore','beach','bay'])
+    river = _has(p, ZH["landscape_theory"]["river"]) or _has_en(p, ['river','stream','creek','waterfall'])
+    mono = _has(p, ZH["landscape_theory"]["mono"]) or _has_en(p, ['monochrome','grayscale','greyscale','black and white'])
+    autumn = _has(p, ZH["landscape_theory"]["autumn"]) or _has_en(p, ['autumn','fall foliage'])
+    spring = _has(p, ZH["landscape_theory"]["spring"]) or _has_en(p, ['spring','blossom','blossoms'])
+    boat = _has(p, ZH["landscape_theory"]["boat"]) or _has_en(p, ['boat','boats','sailboat','canoe','sail'])
+    deep_focus = _has(p, ZH["landscape_theory"]["deep_focus"]) or _has_en(p, ['deep depth of field','everything in focus'])
+    shallow_focus = _has(p, ZH["landscape_theory"]["shallow_focus"]) or _has_en(p, ['shallow depth of field','blurred background'])
+    wheat = _has(p, ZH["landscape_theory"]["wheat"]) or _has_en(p, ['wheat','wheat field','wheatfield','barley','grain field'])
     return dict(prompt=p, time=time, rain=rain, snow=snow, mist=mist, overcast=overcast,
                 mountain=mountain, cliff=cliff, gorge=gorge, hill=hill, plain=plain,
                 forest=forest, desert=desert, water=('lake' if lake else 'sea' if sea else 'river' if river else None),

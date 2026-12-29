@@ -5,6 +5,8 @@ IK reach and optional support-polygon containment.  No object or style is
 hard-coded; pose data is caller-supplied and generic.
 """
 from __future__ import annotations
+
+from .lexicon import ZH
 import math
 import numpy as np
 from .color import parse_color_rgba
@@ -196,7 +198,10 @@ def _render_figure_layer_2d(spec, ctx):
         if xs: support_ok = bool(min(xs) <= com_px[0] <= max(xs))
     # drawing order: back-side limbs (opposite facing), torso, front legs/arms, head
     fraw = str(base.get('facing','right')).lower()
-    facing = 'back' if fraw in ('back','away','背面','背向','背') else ('left' if fraw in ('left','l','西','左') else 'right')
+    facing = (
+        'back' if fraw in ('back', 'away', *ZH['figure']['back'])
+        else 'left' if fraw in ('left', 'l', *ZH['figure']['left']) else 'right'
+    )
     back = 'r' if facing == 'left' else 'l'; front = 'l' if facing == 'left' else 'r'
     # color buffer premultiplied by accumulated alpha
     prem = np.zeros((H,W,3), dtype=np.float64); acc = np.zeros((H,W), dtype=np.float64)

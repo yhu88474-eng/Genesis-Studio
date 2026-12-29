@@ -1,3 +1,4 @@
+import { zh } from './lexicon.js'
 /**
  * Toggleable "reference experience" for the planner.
  *
@@ -25,23 +26,29 @@ export function sanitizeReference(ref) {
 
 export function formatReferenceContext(references) {
   if (!Array.isArray(references) || references.length === 0) return ''
-  const lines = ['', '【参考经验（可关闭；最多3条；只作方法参考，不要照抄其中物体或构图成品）】']
+  const lines = ['', 'Reference techniques (up to three). Do not copy subjects or finished compositions.']
   for (const ref of references) {
-    const label = ref.kind === 'palette' ? '调色' : ref.kind === 'composition' ? '构图' : '技法'
-    lines.push(`- [${label}] ${ref.title}：${ref.guidance}`)
+    const label = ref.kind === 'palette' ? 'Palette' : ref.kind === 'composition' ? 'Composition' : 'Technique'
+    lines.push(`- [${label}] ${ref.title}: ${ref.guidance}`)
   }
-  lines.push('若与用户描述冲突，以用户描述为准。这里没有图片，只有文字方法；不要复刻已有角色。')
+  lines.push('Respect the user description if it conflicts with these examples.')
   return lines.join('\n')
 }
 
-// Colour/time words alone are weak evidence: '蓝衬衫' is not a steel-watch
-// product palette, and '清晨' alone is not an alpine-lake scene. A valid topical
+// A color or time of day alone gives weak evidence for a specific topic.
+// Require another tag before selecting a reference on this basis.
 // match needs a domain tag or at least two distinct tags.
-const WEAK_TAGS = new Set(['蓝','绿','黄','红','白','黑','紫','灰','清晨','早晨','黄昏','傍晚','夜','夜晚','晨','冬','冰','天空','云','雾','风','雨','雪','光','晨雾'])
+const WEAK_TAGS = new Set([...zh.weakTags, 'blue','green','yellow','red','white','black','purple','gray','morning','dusk','night','winter','ice','sky','cloud','mist','wind','rain','snow','light','dawn','evening'])
 
 export function matchedReferenceTags(ref, prompt) {
   const text = String(prompt ?? '').toLowerCase()
-  return [...new Set((Array.isArray(ref?.tags) ? ref.tags : []).filter((tag) => typeof tag === 'string' && tag !== '' && tag !== '通用' && text.includes(tag.toLowerCase())))]
+  const terms = Array.isArray(ref?.tags) ? ref.tags : []
+  const aliases = Object.hasOwn(zh.tags, ref?.id) ? zh.tags[ref.id] : []
+  const words = ' ' + text.replace(/[^a-z0-9]+/g, ' ') + ' '
+  return [...new Set([...terms, ...aliases].filter((tag) =>
+    typeof tag === 'string' && tag !== '' && tag !== zh.genericTag && tag !== 'general' &&
+    (/^[a-z ]+$/i.test(tag) ? words.includes(' ' + tag.toLowerCase() + ' ') : text.includes(tag.toLowerCase()))
+  ))]
 }
 
 export function scoreReference(ref, prompt, style = 'none') {

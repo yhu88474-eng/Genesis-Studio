@@ -34,6 +34,14 @@ Copy the first printed path to the plugin's `pythonPath` setting and reload it. 
 3. Under **Advanced & details**, choose the sunset preset. Keep its original frame and style, then select **Render current GVL**.
 4. Check the [reference image](../project-genesis/experiments/phase4/03_sunset_ocean/out_final.png). Confirm that a new history entry appears and export both the PNG and GVL. The initial preview alone does not verify rendering.
 
+## 4. Choose a language
+
+In the studio header, open **Language**. Select English (default), Simplified Chinese, Hindi, Spanish or French. Even if the host uses another language, a fresh install starts in English. If local storage is disabled, choose a language again after reopening the studio.
+
+Keep the entire [locale folder](locale/) when copying the plugin. The plugin loads additional packs from disk through its local route. If one cannot load, the interface returns to English. Restore the missing file from the same version and select the language again. The prompt vocabulary and artwork text also require the renderer’s [locale folder](../project-genesis/src/genesis_engine/locale/).
+
+To check a pack without using model quota, type a draft, switch languages and reopen the studio. Check the language selector and the example label. Drafts survive a language switch, but unsaved text may be lost when closing the studio.
+
 ## Troubleshooting
 
 | Symptom | What to check |
