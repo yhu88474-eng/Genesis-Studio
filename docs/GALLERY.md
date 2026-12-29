@@ -1,74 +1,63 @@
-# 八个场景，八份可以修改的源文件
+# Eight illustrations you can edit
 
-[项目首页](../README.md) · [安装画室](../dsh-genesis/README.md) · [复现检查](../CONTRIBUTING.md)
+[Home](../README.md) · [Install](../dsh-genesis/README.md) · [Verify the previews](../CONTRIBUTING.md)
 
-这些作品来自仓库随附的 GVL 预设。点场景名看源码，点图片查看原尺寸。打开画室即可逐层修改，也可以把首页命令中的 `scene` 换成表里的场景路径。
+Click a title to see its GVL scene, or open the image at full resolution. Each preset is available offline.
 
-| 预设与源码 | 分辨率 | 路径（相对 `project-genesis/experiments/phase4/`） |
-| --- | --- | --- |
-| [金属手表](../project-genesis/experiments/phase4/01_watch/scene.gvl.json) | 960 × 960 | `01_watch/scene.gvl.json` |
-| [玻璃杯](../project-genesis/experiments/phase4/02_glass/scene.gvl.json) | 960 × 540 | `02_glass/scene.gvl.json` |
-| [海上落日](../project-genesis/experiments/phase4/03_sunset_ocean/scene.gvl.json) | 960 × 540 | `03_sunset_ocean/scene.gvl.json` |
-| [薄雾森林](../project-genesis/experiments/phase4/04_forest/scene.gvl.json) | 960 × 540 | `04_forest/scene.gvl.json` |
-| [雨夜城市](../project-genesis/experiments/phase4/05_rain_city/scene.gvl.json) | 960 × 540 | `05_rain_city/scene.gvl.json` |
-| [跑车](../project-genesis/experiments/phase4/06_sports_car/scene.gvl.json) | 960 × 540 | `06_sports_car/scene.gvl.json` |
-| [雪湖](../project-genesis/experiments/phase4/07_snow_lake/scene.gvl.json) | 960 × 540 | `07_snow_lake/scene.gvl.json` |
-| [室内](../project-genesis/experiments/phase4/08_interior/scene.gvl.json) | 800 × 450 | `08_interior/scene.gvl.json` |
+## One watch, five styles
 
-## 同一只手表，五种画法
-
-| 原样 | 木刻 | 水墨 | 像素 | 水彩 |
+| Original | Woodcut | Ink wash | Pixel art | Watercolor |
 | --- | --- | --- | --- | --- |
 | ![none](../dsh-genesis/docs/style_thumbs/none.png) | ![woodcut](../dsh-genesis/docs/style_thumbs/woodcut.png) | ![ink](../dsh-genesis/docs/style_thumbs/ink.png) | ![pixel](../dsh-genesis/docs/style_thumbs/pixel.png) | ![watercolor](../dsh-genesis/docs/style_thumbs/watercolor.png) |
 
-## [海上落日](../project-genesis/experiments/phase4/03_sunset_ocean/scene.gvl.json)
+## [Sunset at sea](../project-genesis/experiments/phase4/03_sunset_ocean/scene.gvl.json)
 
-找到帆船、落日和水中倒影。试着按首页的命令只改主帆。
+Try recoloring the sail and its reflection.
 
-[![海上落日 · 960 × 540](../project-genesis/experiments/phase4/03_sunset_ocean/out_final.png)](../project-genesis/experiments/phase4/03_sunset_ocean/out_final.png)
+[![Sunset at sea](../project-genesis/experiments/phase4/03_sunset_ocean/out_final.png)](../project-genesis/experiments/phase4/03_sunset_ocean/out_final.png)
 
-## [雨夜城市](../project-genesis/experiments/phase4/05_rain_city/scene.gvl.json)
+## [Rainy city](../project-genesis/experiments/phase4/05_rain_city/scene.gvl.json)
 
-沿着路面的反光向上找光源，看暖光如何把视线引向冷色街景中的主体。
+Follow the reflections back to their light sources.
 
-[![雨夜城市 · 960 × 540](../project-genesis/experiments/phase4/05_rain_city/out_final.png)](../project-genesis/experiments/phase4/05_rain_city/out_final.png)
+[![Rainy city](../project-genesis/experiments/phase4/05_rain_city/out_final.png)](../project-genesis/experiments/phase4/05_rain_city/out_final.png)
 
-## [薄雾森林](../project-genesis/experiments/phase4/04_forest/scene.gvl.json)
+## [Misty forest](../project-genesis/experiments/phase4/04_forest/scene.gvl.json)
 
-对照前后两排树木的明暗与边缘清晰度，观察雾气带出的距离。
+Compare the edges of the closest trees with those in the distance.
 
-[![薄雾森林 · 960 × 540](../project-genesis/experiments/phase4/04_forest/out_final.png)](../project-genesis/experiments/phase4/04_forest/out_final.png)
+[![Misty forest](../project-genesis/experiments/phase4/04_forest/out_final.png)](../project-genesis/experiments/phase4/04_forest/out_final.png)
 
-## [雪湖](../project-genesis/experiments/phase4/07_snow_lake/scene.gvl.json)
+## [Snowy lake](../project-genesis/experiments/phase4/07_snow_lake/scene.gvl.json)
 
-对照山脊和倒影，观察水面怎样打断连续的轮廓。
+Look at the ridge line and the ripples in its reflection.
 
-[![雪湖 · 960 × 540](../project-genesis/experiments/phase4/07_snow_lake/out_final.png)](../project-genesis/experiments/phase4/07_snow_lake/out_final.png)
+[![Snowy lake](../project-genesis/experiments/phase4/07_snow_lake/out_final.png)](../project-genesis/experiments/phase4/07_snow_lake/out_final.png)
 
-## [金属手表](../project-genesis/experiments/phase4/01_watch/scene.gvl.json)
+## [Steel watch](../project-genesis/experiments/phase4/01_watch/scene.gvl.json)
 
-先看表盘刻度的间距，再看表壳上冷色反光如何沿着圆弧变化。
+Trace the highlights around the rim.
 
-[![金属手表 · 960 × 960](../project-genesis/experiments/phase4/01_watch/out_final.png)](../project-genesis/experiments/phase4/01_watch/out_final.png)
+[![Steel watch](../project-genesis/experiments/phase4/01_watch/out_final.png)](../project-genesis/experiments/phase4/01_watch/out_final.png)
 
-## [玻璃杯](../project-genesis/experiments/phase4/02_glass/scene.gvl.json)
+## [Glass of water](../project-genesis/experiments/phase4/02_glass/scene.gvl.json)
 
-从杯口往下追踪边缘高光，观察玻璃和水面怎样区别于背景。
+Look for highlights at the rim and along the waterline.
 
-[![玻璃杯 · 960 × 540](../project-genesis/experiments/phase4/02_glass/out_final.png)](../project-genesis/experiments/phase4/02_glass/out_final.png)
+[![Glass of water](../project-genesis/experiments/phase4/02_glass/out_final.png)](../project-genesis/experiments/phase4/02_glass/out_final.png)
 
-## [跑车](../project-genesis/experiments/phase4/06_sports_car/scene.gvl.json)
+## [Sports car](../project-genesis/experiments/phase4/06_sports_car/scene.gvl.json)
 
-放大查看车轮与轮拱的间距，再沿车身观察高光带。
+Compare the wheel arches and the reflections on the body.
 
-[![跑车 · 960 × 540](../project-genesis/experiments/phase4/06_sports_car/out_final.png)](../project-genesis/experiments/phase4/06_sports_car/out_final.png)
+[![Sports car](../project-genesis/experiments/phase4/06_sports_car/out_final.png)](../project-genesis/experiments/phase4/06_sports_car/out_final.png)
 
-## [室内](../project-genesis/experiments/phase4/08_interior/scene.gvl.json)
+## [Interior](../project-genesis/experiments/phase4/08_interior/scene.gvl.json)
 
-沿家具边缘检查空间方向，观察受光面和背光面的明度差。
+Compare the furniture edges and the direction of the light.
 
-[![室内 · 800 × 450](../project-genesis/experiments/phase4/08_interior/out_final.png)](../project-genesis/experiments/phase4/08_interior/out_final.png)
+[![Interior](../project-genesis/experiments/phase4/08_interior/out_final.png)](../project-genesis/experiments/phase4/08_interior/out_final.png)
 
----
+Did you get a better result with Genesis Studio? [Share your artwork in Show and tell](https://github.com/yhu88474-eng/Genesis-Studio/discussions/categories/show-and-tell) and tell us what you changed. I'd love to see how you did it.
 
-还可以查看[独立 Blender 车库实验](../project-genesis/experiments/round58/README.md)。这个实验需要额外软件，不计入上述预设。
+The [Blender garage study](../project-genesis/experiments/round58/README.md) runs separately and requires Blender.

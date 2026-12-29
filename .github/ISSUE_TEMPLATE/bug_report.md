@@ -1,28 +1,28 @@
 ---
-name: 问题报告 / Bug report
-about: 复现安装、渲染或界面问题 / Report a reproducible issue
+name: Bug report
+about: Report a reproducible installation, rendering or interface issue
 title: ""
 labels: ""
 assignees: ""
 ---
 
-<!-- 请先删除账号信息、密钥、个人路径和不能公开的素材。请勿上传整个插件数据目录。 -->
+<!-- Remove credentials, account information, recordings, personal paths and private images before posting. -->
 
-## 发生了什么 / Expected and actual result
+## Expected and actual result
 
-## 如何复现 / Steps to reproduce
+## Steps to reproduce
 
 1.
 2.
 3.
 
-## 运行环境 / Environment
+## Environment
 
-- Genesis 版本与操作系统
-- Harness 版本或命令行入口
-- Python、NumPy、Pillow 版本
-- 预设、手写 GVL、文字规划或 Blender 实验
+- Genesis Studio version and operating system
+- Harness version or CLI command
+- Python, NumPy and Pillow versions
+- Preset, manual GVL, text planning or Blender study
 
-## 最小示例 / Minimal example
+## Minimal example
 
-<!-- 如适用，附上可公开的 GVL、种子、尺寸、风格和脱敏后的错误信息或对比图。 -->
+<!-- Attach a shareable GVL file or a small scene, seed, dimensions, style and a redacted error message or comparison image. -->

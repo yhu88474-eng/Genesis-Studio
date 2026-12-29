@@ -1,46 +1,5 @@
 # Genesis Studio
 
-**Created by [@yhu88474-eng](https://github.com/yhu88474-eng)** · Experimental 0.1.0 · [MIT](LICENSE)
+English is the default. See the [project overview and quick start](README.md), [desktop installation](dsh-genesis/README.md) and [gallery](docs/GALLERY.md).
 
-[中文](README.md) · [Gallery & scene files](docs/GALLERY.md) · [Plugin setup in Chinese](dsh-genesis/README.md) · [MIT](LICENSE)
-
-Make an illustration you can edit after rendering. Genesis stores the canvas, layers, colors and random seed in a JSON scene called GVL. Use DeepSeek Harness to plan a scene from text, or open a preset and render locally with NumPy and Pillow.
-
-[![Sunset at sea, with a sailboat](project-genesis/experiments/phase4/03_sunset_ocean/out_final.png)](project-genesis/experiments/phase4/03_sunset_ocean/scene.gvl.json)
-
-## Render locally
-
-From the project root in a macOS or Linux shell, use Python 3.12. Installing dependencies usually requires internet access. Once installed, the eight presets work offline without a model account.
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-export PYTHONPATH="$PWD/project-genesis/src"
-mkdir -p output
-scene="project-genesis/experiments/phase4/03_sunset_ocean/scene.gvl.json"
-python -m genesis_engine "$scene" output/sunset.png
-python -m genesis_engine "$scene" output/red-sail.png \
-  --set 'layers[14].fill="#da4035"' \
-  --set 'layers[10].fill="#da4035"'
-```
-
-Compare the main sail and its reflection. The second command leaves the source scene intact.
-
-## Use the desktop plugin
-
-Keep `dsh-genesis` and `project-genesis` together in a Harness workspace or point the plugin's `workspaceDir` at the repository root. Add the `dsh-genesis` directory as a local plugin. If the host cannot import NumPy and Pillow, set `pythonPath` to the absolute path of the virtual environment's Python executable and reload the plugin. Open Genesis, expand the advanced controls, load **Sunset sea**, and render the current GVL.
-
-Text planning can send your description to the host model and incur charges. Direct scene rendering stays local. Keep the runtime folder `project-genesis/experiments/phase8/plugin-data/` private. See the [data inventory](docs/PROVENANCE.md).
-
-## Scope and verification
-
-This experimental 0.1.0 release focuses on procedural illustration. Poses, contact, occlusion and perspective in unfamiliar scenes remain challenging. The [Blender garage study](project-genesis/experiments/round58/README.md) runs independently. The project does not ship general text-to-image model weights.
-
-Run `python tools/verify.py` with Node.js 24 on PATH for engine and plugin checks. For a slower, serial RGB comparison of all eight presets through the plugin service, use `GENESIS_PYTHON="$(command -v python)" node tools/check-presets.mjs` in the activated environment. These tests do not call a paid model.
-
-## License and credit
-
-Copyright (c) 2026 yhu88474-eng and Genesis Studio contributors. When copying or distributing the software or substantial portions of it, keep the copyright and [MIT license notice](LICENSE).
-
-Sharing your artwork? An optional credit is welcome. *Made with [Genesis Studio](https://github.com/yhu88474-eng/Genesis-Studio) by [@yhu88474-eng](https://github.com/yhu88474-eng).*
+Did you get a better result with Genesis Studio? [Share your artwork in Show and tell](https://github.com/yhu88474-eng/Genesis-Studio/discussions/categories/show-and-tell) and tell us what you changed. I'd love to see how you did it.
