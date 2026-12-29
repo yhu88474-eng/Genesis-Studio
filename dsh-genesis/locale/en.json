@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Genesis Studio · GVL image workbench",
+    "description": "Create images inside DeepSeek Harness with GVL (Genesis Visual Language): a prompt is planned into GVL JSON by the current DeepSeek account model (deepseek-flash), then really rendered locally by the self-built numpy + Pillow engine genesis_engine. No external image AI is called. Includes eight verified Phase 4 presets, a GVL editor, seed/frame/supersample controls, history, 0–100 ratings, favourites, PNG/GVL exports, deterministic re-rendering with the same spec and seed, and version rollback. Planner tokens and render seconds are recorded without inventing costs. Not implemented: inpainting, intelligent recomposition at any aspect ratio, pause/resume, and batch generation. Requires the project-genesis engine in the workspace; data lives in project-genesis/experiments/phase8/plugin-data/.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "source": "R13 practice only: 36 works, 24 train,6 validation,6 sealed by work ID; no images copied",
+  "histogram_bins": 16,
+  "orientation": "tangent angle mod pi, gradient-weighted, top-25%-gradient pixels",
+  "split": {
+    "train": 24,
+    "validation": 6,
+    "sealed": 6
+  },
+  "weights": [
+    0.11986243,
+    0.06136625,
+    0.05202352,
+    0.04819479,
+    0.04815431,
+    0.04159755,
+    0.04580336,
+    0.07213096,
+    0.08747203,
+    0.04700815,
+    0.04657684,
+    0.05045358,
+    0.05858516,
+    0.05689016,
+    0.06440504,
+    0.09947588
+  ],
+  "mean_edge_density": 0.029634029688571494,
+  "mean_edge_fraction": 0.10901451110839844,
+  "validation_cross_entropy": {
+    "learned_prior": 2.8051896541575068,
+    "uniform": 2.772588722239781,
+    "global_pooled_baseline": 2.8135301929655
+  },
+  "sealed_cross_entropy_after_freeze": {
+    "learned_prior": 2.654344200516658,
+    "uniform": 2.772588722239781,
+    "global_pooled_baseline": 2.6497635874792613
+  },
+  "legacy_old_metric_for_audit": {
+    "formula": "-mean(log(sum(X*p))) (NOT true CE); global pooled included validation+sealed",
+    "validation": {
+      "learned_prior": 2.756371380244129,
+      "uniform": 2.772588722239781,
+      "global_pooled_val_sealed_leak": 2.7553071992889713
+    },
+    "sealed": {
+      "learned_prior": 2.5994434030079026,
+      "uniform": 2.772588722239781,
+      "global_pooled_val_sealed_leak": 2.6019856597891695
+    }
+  },
+  "claim": "with corrected CE (-mean(sum(X*log(p))) and true train-only pooled baseline = sum of unnormalised 24 training histograms then normalised, the learned per-work prior beats uniform slightly on both val and sealed, but pooled baseline beats learned on sealed and learned beats pooled on val -> NOT robust; optional experimental only, default OFF"
+}

@@ -1,0 +1,786 @@
+{
+  "gvl": "1.0",
+  "name": "phase4-01-steel-watch",
+  "description": "A steel mechanical wristwatch on black: brushed radial bezel, blue sunburst dial, applied indices, 10:10:37.5 hands, date window, knurled crown and leather strap. All pixels come from GVL gradient/radial/field/sdf/text layers and expressions.",
+  "style": "product still life, dark studio, brushed steel and blue sunburst dial",
+  "seed": 20261221,
+  "dither": 0.8,
+  "canvas": {
+    "width": 960,
+    "height": 960,
+    "supersample": 2,
+    "background": "#010203"
+  },
+  "vars": {
+    "dx": "x - 480.0",
+    "dy": "y - 480.0",
+    "r": "hypot(dx, dy)",
+    "th": "arctan2(dy, dx)",
+    "a": "arctan2(dx, -dy)",
+    "da": "a - floor((a + pi / 12.0) / (pi / 6.0)) * (pi / 6.0)",
+    "km": "floor((a + pi / 12.0) / (pi / 6.0)) % 12",
+    "dam": "a - floor(a / (pi / 30.0) + 0.5) * (pi / 30.0)",
+    "m5": "((floor(a / (pi / 30.0) + 0.5) % 5) == 0) * 1.0",
+    "idx_d": "np.where(km == 3, 9999.0, np.where(km == 0, np.minimum(np.maximum(abs(r - 164.0) - 19.0, abs((da - 0.048) * r) - 3.6), np.maximum(abs(r - 164.0) - 19.0, abs((da + 0.048) * r) - 3.6)), np.maximum(abs(r - 166.0) - 20.0, abs(da * r) - 5.4)))",
+    "lume_d": "np.where(km == 3, 9999.0, np.where(km == 0, np.minimum(np.maximum(abs(r - 164.0) - 13.5, abs((da - 0.048) * r) - 1.65), np.maximum(abs(r - 164.0) - 13.5, abs((da + 0.048) * r) - 1.65)), np.maximum(abs(r - 166.0) - 14.5, abs(da * r) - 2.2)))",
+    "sy": "abs(dy)",
+    "sw": "132.0 - 16.0 * clip((sy - 240.0) / 240.0, 0.0, 1.0)",
+    "strap_m": "clip(0.5 - (abs(dx) - sw) / 1.4, 0.0, 1.0) * clip(0.5 + (sy - 236.0) / 1.4, 0.0, 1.0)",
+    "lug_d": "min(min(sd_polygon(x, y, [[254, 262], [286, 152], [332, 145], [362, 225], [358, 285], [300, 292]]), sd_polygon(x, y, [[706, 262], [674, 152], [628, 145], [598, 225], [602, 285], [660, 292]])), min(sd_polygon(x, y, [[254, 698], [286, 808], [332, 815], [362, 735], [358, 675], [300, 668]]), sd_polygon(x, y, [[706, 698], [674, 808], [628, 815], [598, 735], [602, 675], [660, 668]]))) - 6.0",
+    "crown_d": "sd_roundbox(x, y, 793.0, 480.0, 19.0, 31.0, 8.0)",
+    "hux": "sin(305.0 * pi / 180.0)",
+    "huy": "-cos(305.0 * pi / 180.0)",
+    "mux": "sin(60.0 * pi / 180.0)",
+    "muy": "-cos(60.0 * pi / 180.0)",
+    "sux": "sin(225.0 * pi / 180.0)",
+    "suy": "-cos(225.0 * pi / 180.0)",
+    "hat": "dx * hux + dy * huy",
+    "hac": "-dx * huy + dy * hux",
+    "mat": "dx * mux + dy * muy",
+    "mac": "-dx * muy + dy * mux",
+    "sat": "dx * sux + dy * suy",
+    "sac": "-dx * suy + dy * sux",
+    "hd": "max(max(abs(hac) - (9.0 - 8.0 * clip(hat / 118.0, 0.0, 1.0)), hat - 118.0), -hat - 24.0)",
+    "hld": "max(max(abs(hac) - (3.1 - 2.2 * clip(hat / 96.0, 0.0, 1.0)), hat - 96.0), -hat - 14.0)",
+    "md": "max(max(abs(mac) - (7.6 - 6.6 * clip(mat / 180.0, 0.0, 1.0)), mat - 180.0), -mat - 26.0)",
+    "mld": "max(max(abs(mac) - (2.9 - 2.0 * clip(mat / 152.0, 0.0, 1.0)), mat - 152.0), -mat - 18.0)",
+    "sd_": "min(max(abs(sac) - 1.15, max(sat - 196.0, -sat - 46.0)), sd_circle(sat, sac, -31.0, 0.0, 6.4))"
+  },
+  "layers": [
+    {
+      "id": "bg_base",
+      "type": "gradient",
+      "direction": "vertical",
+      "stops": [
+        [
+          0.0,
+          "#010203"
+        ],
+        [
+          0.45,
+          "#070a0e"
+        ],
+        [
+          0.72,
+          "#04070a"
+        ],
+        [
+          1.0,
+          "#010203"
+        ]
+      ]
+    },
+    {
+      "id": "bg_halo",
+      "type": "radial",
+      "center": [
+        0.5,
+        0.48
+      ],
+      "radius": 0.8,
+      "stops": [
+        [
+          0.0,
+          "#1d2836"
+        ],
+        [
+          0.32,
+          "#0f1822"
+        ],
+        [
+          0.58,
+          "#070b11"
+        ],
+        [
+          0.82,
+          "#030508"
+        ],
+        [
+          1.0,
+          "#010203"
+        ]
+      ]
+    },
+    {
+      "id": "bg_ambient",
+      "type": "field",
+      "field": "0.0",
+      "color": "#4f6d8a",
+      "alpha": "0.10 * exp(-(((x - 300.0) / 300.0) ** 2 + ((y - 250.0) / 260.0) ** 2))",
+      "blend": "screen"
+    },
+    {
+      "id": "strap",
+      "type": "field",
+      "field": "0.44 + 0.14 * cos(dx / sw * 1.5) + 0.10 * (fbm(x * 0.060, y * 0.060, 4, 2.0, 0.5, 12) - 0.5) + 0.11 * (noise(x * 0.38, y * 0.38, 5) - 0.5) - 0.12 * smoothstep(0.72, 1.0, abs(dx) / sw) - 0.10 * smoothstep(0.90, 1.05, sy / 480.0)",
+      "colors": [
+        [
+          0.0,
+          "#0c0705"
+        ],
+        [
+          0.25,
+          "#24150d"
+        ],
+        [
+          0.45,
+          "#412719"
+        ],
+        [
+          0.62,
+          "#6a4026"
+        ],
+        [
+          0.8,
+          "#95603a"
+        ],
+        [
+          1.0,
+          "#c08a58"
+        ]
+      ],
+      "alpha": "strap_m"
+    },
+    {
+      "id": "strap_stitch",
+      "type": "field",
+      "field": "0.0",
+      "color": "#c9a97c",
+      "alpha": "strap_m * exp(-((abs(dx) - (sw - 13.0)) / 1.45) ** 2) * ((0.5 + 0.5 * sin(sy * 0.62)) ** 4) * 0.85",
+      "opacity": 0.85
+    },
+    {
+      "id": "lugs",
+      "type": "field",
+      "field": "0.50 + 0.24 * cos(th + 2.28) + 0.18 * cos(2.0 * (th + 2.28)) + 0.10 * (noise(cos(th) * 30.0 + 3.0, sin(th) * 30.0 + 9.0, 41) - 0.5) + 0.08 * cos((x - 480.0) * 0.07 - (y - 480.0) * 0.05)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - lug_d / 1.15, 0.0, 1.0)"
+    },
+    {
+      "id": "lug_bevel",
+      "type": "field",
+      "field": "0.0",
+      "color": "#e8f1f8",
+      "alpha": "exp(-((lug_d + 3.0) / 2.2) ** 2) * (0.20 + 0.45 * max(0.0, cos(th + 2.28)))",
+      "blend": "screen"
+    },
+    {
+      "id": "crown_tube",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 766.0, 480.0, 12.0, 23.0, 4.0)",
+      "fill": "#3b4651",
+      "aa": 1.2
+    },
+    {
+      "id": "crown",
+      "type": "field",
+      "field": "0.46 + 0.26 * cos((y - 480.0) * 0.085) + 0.20 * sin((y - 480.0) * 1.05) + 0.10 * cos((x - 793.0) * 0.10)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - crown_d / 1.1, 0.0, 1.0)"
+    },
+    {
+      "id": "case_shadow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#000000",
+      "alpha": "0.45 * clip(1.0 - (r - 292.0) / 26.0, 0.0, 1.0)"
+    },
+    {
+      "id": "case_body",
+      "type": "sdf",
+      "sdf": "sd_circle(x, y, 480.0, 480.0, 292.5)",
+      "fill": "#070b10",
+      "aa": 1.2
+    },
+    {
+      "id": "bezel_brushed",
+      "type": "field",
+      "field": "0.46 + 0.22 * cos(th + 2.28) + 0.18 * cos(2.0 * (th + 2.28)) + 0.11 * exp(-((th + 2.28) / 0.26) ** 2) + 0.07 * exp(-((th - 0.86) / 0.35) ** 2) + 0.13 * (noise(cos(th) * 41.0 + 11.0, sin(th) * 41.0 + 7.0, 21) - 0.5) + 0.07 * (noise(cos(th) * 103.0 + 5.0, sin(th) * 103.0 + 3.0, 22) - 0.5) + 0.07 * (1.0 - (r - 234.0) / 54.0)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - (r - 288.0) / 1.15, 0.0, 1.0) * clip(0.5 + (r - 234.0) / 1.15, 0.0, 1.0)"
+    },
+    {
+      "id": "bezel_ticks",
+      "type": "field",
+      "field": "0.0",
+      "color": "#e9eff5",
+      "alpha": "clip(0.5 - (abs(dam) * r - (0.70 + 1.05 * m5)) / 0.85, 0.0, 1.0) * clip(0.5 - (262.0 - 7.0 * m5 - r) / 0.85, 0.0, 1.0) * clip(0.5 - (r - 281.0) / 0.85, 0.0, 1.0)",
+      "opacity": 0.9
+    },
+    {
+      "id": "bezel_marker",
+      "type": "sdf",
+      "sdf": "sd_triangle(x, y, 480.0, 196.0, 490.0, 215.0, 470.0, 215.0)",
+      "fill": "#f4f1e5",
+      "opacity": 0.95
+    },
+    {
+      "id": "bezel_inner_lip",
+      "type": "field",
+      "field": "0.0",
+      "color": "#dfeaf3",
+      "alpha": "exp(-((r - 236.0) / 1.4) ** 2) * (0.22 + 0.55 * max(0.0, cos(th + 2.28)))",
+      "blend": "screen"
+    },
+    {
+      "id": "case_rim_light",
+      "type": "field",
+      "field": "0.0",
+      "color": "#d7e5f1",
+      "alpha": "exp(-((r - 290.4) / 1.6) ** 2) * (0.18 + 0.45 * max(0.0, cos(th + 2.28)))",
+      "blend": "screen"
+    },
+    {
+      "id": "rehaut",
+      "type": "field",
+      "field": "0.16 + 0.14 * cos(th + 2.28) + 0.06 * cos(2.0 * (th + 2.28)) + 0.05 * (noise(cos(th) * 60.0 + 3.0, sin(th) * 60.0 + 7.0, 51) - 0.5)",
+      "colors": [
+        [
+          0.0,
+          "#010203"
+        ],
+        [
+          0.3,
+          "#0a1017"
+        ],
+        [
+          0.62,
+          "#28343f"
+        ],
+        [
+          1.0,
+          "#738290"
+        ]
+      ],
+      "alpha": "clip(0.5 - (r - 234.0) / 1.0, 0.0, 1.0) * clip(0.5 + (r - 218.0) / 1.0, 0.0, 1.0)"
+    },
+    {
+      "id": "dial_sunburst",
+      "type": "field",
+      "field": "0.36 + 0.17 * cos(th + 2.28) + 0.05 * cos(2.0 * th - 0.7) + 0.065 * exp(-((th + 2.20) / 0.55) ** 2) + 0.035 * (noise(cos(a) * 47.0 + 13.0, sin(a) * 47.0 - 5.0, 31) - 0.5) + 0.03 * sin(a * 95.0 + 1.7 * sin(a * 9.0)) + 0.06 * (1.0 - r / 218.0) - 0.05 * smoothstep(150.0, 218.0, r)",
+      "colors": [
+        [
+          0.02,
+          "#01050b"
+        ],
+        [
+          0.16,
+          "#04162a"
+        ],
+        [
+          0.32,
+          "#0a3354"
+        ],
+        [
+          0.46,
+          "#12507a"
+        ],
+        [
+          0.6,
+          "#2373a2"
+        ],
+        [
+          0.74,
+          "#4d9bc4"
+        ],
+        [
+          0.88,
+          "#8fc6e2"
+        ],
+        [
+          1.0,
+          "#d7eef9"
+        ]
+      ],
+      "alpha": "clip(0.5 - (r - 218.0) / 1.15, 0.0, 1.0)"
+    },
+    {
+      "id": "minute_track",
+      "type": "field",
+      "field": "0.0",
+      "color": "#dbe2e9",
+      "alpha": "clip(0.5 - (abs(dam) * r - (0.75 + 0.95 * m5)) / 0.85, 0.0, 1.0) * clip(0.5 - (196.0 - 8.0 * m5 - r) / 0.85, 0.0, 1.0) * clip(0.5 - (r - 217.0) / 0.85, 0.0, 1.0)",
+      "opacity": 0.82
+    },
+    {
+      "id": "indices",
+      "type": "field",
+      "field": "0.52 + 0.26 * cos(a + 2.28) + 0.34 * sin(da * r * 0.60 + 0.8)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - idx_d / 1.1, 0.0, 1.0)"
+    },
+    {
+      "id": "index_lume",
+      "type": "field",
+      "field": "0.60 + 0.24 * cos(a + 2.28)",
+      "colors": [
+        [
+          0.0,
+          "#77816b"
+        ],
+        [
+          0.5,
+          "#c2c9b2"
+        ],
+        [
+          1.0,
+          "#f4f4e2"
+        ]
+      ],
+      "alpha": "clip(0.5 - lume_d / 1.0, 0.0, 1.0) * 0.95"
+    },
+    {
+      "id": "date_disc",
+      "type": "field",
+      "field": "0.80 + 0.12 * (480.0 - y) / 23.0",
+      "colors": [
+        [
+          0.7,
+          "#a6aaa8"
+        ],
+        [
+          0.87,
+          "#d9d8cf"
+        ],
+        [
+          1.0,
+          "#f4f2e6"
+        ]
+      ],
+      "alpha": "clip(0.5 - sd_roundbox(x, y, 646.0, 480.0, 18.0, 23.0, 4.0) / 1.05, 0.0, 1.0)"
+    },
+    {
+      "id": "date_shadow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#000000",
+      "alpha": "clip(0.5 - sd_roundbox(x, y, 646.0, 480.0, 18.0, 23.0, 4.0) / 1.05, 0.0, 1.0) * 0.42 * exp(-((y - 458.5) / 5.5) ** 2)"
+    },
+    {
+      "id": "date_text",
+      "type": "text",
+      "text": "21",
+      "x": 646.0,
+      "y": 480.0,
+      "font": "arial",
+      "size": 25.0,
+      "color": "#11151a",
+      "anchor": "mm"
+    },
+    {
+      "id": "date_frame",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 646.0, 480.0, 18.0, 23.0, 4.0)",
+      "stroke": 2.2,
+      "fill": "#c8d1da",
+      "opacity": 0.9,
+      "aa": 1.0
+    },
+    {
+      "id": "brand",
+      "type": "text",
+      "text": "GENESIS",
+      "x": 480.0,
+      "y": 359.0,
+      "font": "sans",
+      "size": 23.0,
+      "color": "#e6edf4",
+      "anchor": "mm",
+      "tracking": 4.2
+    },
+    {
+      "id": "brand_sub",
+      "type": "text",
+      "text": "AUTOMATIC",
+      "x": 480.0,
+      "y": 384.0,
+      "font": "sans",
+      "size": 11.0,
+      "color": "#aebdca",
+      "anchor": "mm",
+      "tracking": 2.6
+    },
+    {
+      "id": "swiss_cartouche",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 480.0, 688.0, 37.0, 8.5, 4.0)",
+      "fill": "#04121f",
+      "opacity": 0.94
+    },
+    {
+      "id": "swiss_made",
+      "type": "text",
+      "text": "SWISS MADE",
+      "x": 480.0,
+      "y": 688.0,
+      "font": "sans",
+      "size": 9.5,
+      "color": "#c3ced9",
+      "anchor": "mm",
+      "tracking": 1.8
+    },
+    {
+      "id": "hand_shadow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#00070d",
+      "alpha": "0.34 * np.roll(clip(0.5 - hd / 1.1, 0.0, 1.0), (10, 7), axis=(0, 1)) + 0.24 * np.roll(clip(0.5 - md / 1.1, 0.0, 1.0), (10, 7), axis=(0, 1)) + 0.20 * np.roll(clip(0.5 - sd_ / 0.9, 0.0, 1.0), (10, 7), axis=(0, 1))"
+    },
+    {
+      "id": "hour_hand",
+      "type": "field",
+      "field": "0.50 + 0.26 * cos(a + 2.28) + 0.30 * (hac / 8.0)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - hd / 1.05, 0.0, 1.0)"
+    },
+    {
+      "id": "hour_lume",
+      "type": "field",
+      "field": "0.60 + 0.24 * cos(a + 2.28)",
+      "colors": [
+        [
+          0.0,
+          "#77816b"
+        ],
+        [
+          0.5,
+          "#c2c9b2"
+        ],
+        [
+          1.0,
+          "#f4f4e2"
+        ]
+      ],
+      "alpha": "clip(0.5 - hld / 0.95, 0.0, 1.0) * 0.96"
+    },
+    {
+      "id": "minute_hand",
+      "type": "field",
+      "field": "0.50 + 0.26 * cos(a + 2.28) + 0.30 * (mac / 7.0)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - md / 1.05, 0.0, 1.0)"
+    },
+    {
+      "id": "minute_lume",
+      "type": "field",
+      "field": "0.60 + 0.24 * cos(a + 2.28)",
+      "colors": [
+        [
+          0.0,
+          "#77816b"
+        ],
+        [
+          0.5,
+          "#c2c9b2"
+        ],
+        [
+          1.0,
+          "#f4f4e2"
+        ]
+      ],
+      "alpha": "clip(0.5 - mld / 0.95, 0.0, 1.0) * 0.96"
+    },
+    {
+      "id": "seconds_hand",
+      "type": "field",
+      "field": "0.5 + 0.35 * (sac / 1.5)",
+      "colors": [
+        [
+          0.0,
+          "#55100a"
+        ],
+        [
+          0.3,
+          "#a32312"
+        ],
+        [
+          0.55,
+          "#e83e21"
+        ],
+        [
+          0.8,
+          "#ff7a4d"
+        ],
+        [
+          1.0,
+          "#ffd0aa"
+        ]
+      ],
+      "alpha": "clip(0.5 - sd_ / 0.9, 0.0, 1.0)"
+    },
+    {
+      "id": "hub",
+      "type": "field",
+      "field": "0.48 + 0.30 * cos(th + 2.28) + 0.30 * exp(-(r / 6.0) ** 2)",
+      "colors": [
+        [
+          0.0,
+          "#040609"
+        ],
+        [
+          0.18,
+          "#11171e"
+        ],
+        [
+          0.36,
+          "#34414d"
+        ],
+        [
+          0.54,
+          "#73828f"
+        ],
+        [
+          0.72,
+          "#bcc9d6"
+        ],
+        [
+          0.88,
+          "#f0f6fb"
+        ],
+        [
+          1.0,
+          "#ffffff"
+        ]
+      ],
+      "alpha": "clip(0.5 - (r - 13.0) / 1.05, 0.0, 1.0)"
+    },
+    {
+      "id": "hub_dot",
+      "type": "sdf",
+      "sdf": "sd_circle(x, y, 480.0, 480.0, 4.2)",
+      "fill": "#161d24",
+      "aa": 1.0
+    },
+    {
+      "id": "hub_glint",
+      "type": "sdf",
+      "sdf": "sd_circle(x, y, 477.0, 477.0, 1.6)",
+      "fill": "#e8f1f8",
+      "aa": 0.8
+    },
+    {
+      "id": "crystal_sheen",
+      "type": "field",
+      "field": "0.0",
+      "color": "#e6f1fb",
+      "alpha": "(0.110 * exp(-((dx * 0.62 + dy * 0.78 + 34.0) / 34.0) ** 2) + 0.085 * exp(-((dx * 0.62 + dy * 0.78 - 86.0) / 9.0) ** 2) + 0.040 * exp(-((dx * 0.62 + dy * 0.78 + 115.0) / 12.0) ** 2)) * clip(0.5 - (r - 224.0) / 1.2, 0.0, 1.0)",
+      "blend": "screen"
+    },
+    {
+      "id": "crystal_arcs",
+      "type": "field",
+      "field": "0.0",
+      "color": "#f3f8ff",
+      "alpha": "(0.68 * exp(-((r - 206.0) / 4.8) ** 2) * max(0.0, cos(th + 2.30)) ** 5 + 0.25 * exp(-((r - 211.0) / 3.5) ** 2) * max(0.0, cos(th - 0.82)) ** 8) * clip(0.5 - (r - 224.0) / 1.2, 0.0, 1.0)",
+      "blend": "screen"
+    },
+    {
+      "id": "crystal_spot",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffffff",
+      "alpha": "0.16 * exp(-(((x - 372.0) / 34.0) ** 2 + ((y - 330.0) / 26.0) ** 2)) * clip(0.5 - (r - 224.0) / 1.2, 0.0, 1.0)",
+      "blend": "screen"
+    }
+  ],
+  "post": [
+    {
+      "type": "bloom",
+      "strength": 0.1,
+      "threshold": 0.82,
+      "radius": 12
+    },
+    {
+      "type": "saturation",
+      "amount": 1.05
+    },
+    {
+      "type": "contrast",
+      "amount": 1.03
+    },
+    {
+      "type": "vignette",
+      "strength": 0.3,
+      "power": 1.7
+    },
+    {
+      "type": "grain",
+      "amount": 0.004,
+      "mono": true
+    }
+  ]
+}

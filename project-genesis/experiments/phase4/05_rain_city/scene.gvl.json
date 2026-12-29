@@ -1,0 +1,987 @@
+{
+  "gvl": "1.0",
+  "name": "phase4-rain-city-v1",
+  "description": "Rainy night modern city: layered skyline, lit window grids, storefronts, neon signs, street lamp, wet-road reflections, zebra crossing and an umbrella pedestrian.",
+  "seed": 20261221,
+  "dither": 0.6,
+  "canvas": {
+    "width": 960,
+    "height": 540,
+    "supersample": 2,
+    "background": "#05080f"
+  },
+  "vars": {
+    "far_sd": "min(min(min(min(min(min(min(min(min(min(min(min(min(min(min(sd_box(x, y, 45, 287.5, 55, 122.5), sd_box(x, y, 135, 260, 40, 150)), sd_box(x, y, 225, 292.5, 48, 117.5)), sd_box(x, y, 330, 240, 62, 170)), sd_box(x, y, 430, 280, 40, 130)), sd_box(x, y, 520, 230, 55, 180)), sd_box(x, y, 610, 297.5, 36, 112.5)), sd_box(x, y, 700, 252.5, 56, 157.5)), sd_box(x, y, 815, 272.5, 65, 137.5)), sd_box(x, y, 920, 242.5, 50, 167.5)), sd_box(x, y, 520, 42, 22, 10)), sd_segment(x, y, 520, 32, 520, 8) - 1.6), sd_segment(x, y, 330, 70, 330, 46) - 1.4), sd_segment(x, y, 920, 75, 920, 42) - 1.4), sd_box(x, y, 135, 105, 12, 6)), sd_box(x, y, 815, 130, 20, 6))",
+    "mid_sd": "min(min(min(min(min(min(sd_box(x, y, 75, 331, 75, 76), sd_box(x, y, 220, 351, 70, 56)), sd_box(x, y, 355, 321, 65, 86)), sd_box(x, y, 490, 346, 70, 61)), sd_box(x, y, 635, 326, 75, 81)), sd_box(x, y, 770, 353.5, 60, 53.5)), sd_box(x, y, 895, 316, 65, 91))",
+    "beacons": "min(min(sd_circle(x, y, 520, 8, 2.4), sd_circle(x, y, 330, 46, 2.0)), sd_circle(x, y, 920, 42, 2.0))",
+    "roof_details": "min(min(min(min(min(min(min(min(min(sd_box(x, y, 355, 228, 16, 7), sd_segment(x, y, 372, 235, 372, 198) - 1.2), sd_box(x, y, 612, 239, 20, 6)), sd_box(x, y, 882, 219, 24, 6)), sd_segment(x, y, 905, 225, 905, 182) - 1.3), sd_box(x, y, 500, 279, 14, 6)), sd_box(x, y, 100, 249, 20, 6)), sd_segment(x, y, 100, 243, 100, 222) - 1.0), sd_box(x, y, 745, 295, 14, 5)), sd_segment(x, y, 745, 290, 745, 272) - 0.9)",
+    "fog": "0.5 + 0.5 * fbm(u * 4.0, v * 7.0 + 2.0, 4, 2.0, 0.5, 401)",
+    "fwc": "floor((x - 2.0) / 6.5)",
+    "fwr": "floor((y - 56.0) / 9.0)",
+    "fwx": "(x - 2.0) / 6.5 - fwc",
+    "fwy": "(y - 56.0) / 9.0 - fwr",
+    "fwcell": "smoothstep(0.2, 0.3, fwx) * (1 - smoothstep(0.72, 0.82, fwx)) * smoothstep(0.2, 0.32, fwy) * (1 - smoothstep(0.68, 0.8, fwy))",
+    "fwlit": "smoothstep(0.58, 0.63, noise(fwc * 1.91 + 3.0, fwr * 2.47 + 5.0, 41))",
+    "fwn": "noise(fwc * 2.31 + 7.0, fwr * 1.73 + 3.0, 43)",
+    "fwalpha": "(1 - smoothstep(-1.0, 1.0, far_sd)) * fwcell * fwlit * (0.35 + 0.65 * noise(fwc * 0.77 + 1.0, fwr * 1.13 + 9.0, 47)) * 0.78",
+    "mwc": "floor((x - 5.0) / 14.0)",
+    "mwr": "floor((y - 44.0) / 18.0)",
+    "mwx": "(x - 5.0) / 14.0 - mwc",
+    "mwy": "(y - 44.0) / 18.0 - mwr",
+    "mwcell": "smoothstep(0.22, 0.3, mwx) * (1 - smoothstep(0.7, 0.8, mwx)) * smoothstep(0.24, 0.32, mwy) * (1 - smoothstep(0.68, 0.78, mwy))",
+    "mwlit": "smoothstep(0.55, 0.61, noise(mwc * 1.37 + 11.0, mwr * 2.11 + 2.0, 51))",
+    "mwn": "noise(mwc * 1.93 + 3.0, mwr * 1.27 + 6.0, 53)",
+    "mwalpha": "(1 - smoothstep(-1.0, 1.0, mid_sd)) * mwcell * mwlit * (1 - smoothstep(342.0, 356.0, y)) * (0.35 + 0.65 * noise(mwc * 0.61, mwr * 1.71 + 4.0, 57))",
+    "worn": "0.45 + 0.55 * fbm(u * 34.0, v * 50.0, 3, 2.0, 0.5, 331)",
+    "zebra_d": "min(min(min(min(min(min(sd_polygon(x, y, [[81.0, 540.0], [135.0, 540.0], [287.7857142857143, 478.0], [257.7, 478.0]]), sd_polygon(x, y, [[201.0, 540.0], [255.0, 540.0], [354.64285714285717, 478.0], [324.5571428571429, 478.0]])), sd_polygon(x, y, [[321.0, 540.0], [375.0, 540.0], [421.5, 478.0], [391.4142857142857, 478.0]])), sd_polygon(x, y, [[441.0, 540.0], [495.0, 540.0], [488.35714285714283, 478.0], [458.27142857142854, 478.0]])), sd_polygon(x, y, [[561.0, 540.0], [615.0, 540.0], [555.2142857142857, 478.0], [525.1285714285715, 478.0]])), sd_polygon(x, y, [[681.0, 540.0], [735.0, 540.0], [622.0714285714286, 478.0], [591.9857142857144, 478.0]])), sd_polygon(x, y, [[801.0, 540.0], [855.0, 540.0], [688.9285714285714, 478.0], [658.8428571428573, 478.0]]))",
+    "roadtex": "fbm(u * 12.0, v * 70.0, 3, 2.0, 0.5, 341)",
+    "shoptex": "fbm(u * 30.0, v * 60.0, 3, 2.0, 0.5, 511)",
+    "shopwarm_a": "(min(1 - smoothstep(-1.0, 1.0, sd_box(x, y, 76, 374, 52, 21)), 1 - smoothstep(-1.0, 1.0, sd_box(x, y, 640, 379, 48, 20)))) * (0.25 + 0.5 * smoothstep(0.35, 0.68, shoptex))",
+    "shopcool_a": "(min(1 - smoothstep(-1.0, 1.0, sd_box(x, y, 355, 377, 43, 21)), 1 - smoothstep(-1.0, 1.0, sd_box(x, y, 895, 375, 44, 21)))) * (0.25 + 0.5 * smoothstep(0.35, 0.68, shoptex))",
+    "rip": "0.5 + 0.5 * sin(y * 0.5 + fbm(u * 40.0, v * 22.0 + 2.0, 3, 2.0, 0.5, 211) * 7.0)",
+    "refl_env": "smoothstep(402.0, 416.0, y) * (1 - smoothstep(528.0, 545.0, y))",
+    "r_pink": "exp(-((x - 167.0) / (22.0 + 0.26 * max(0.0, y - 405.0))) ** 2) * refl_env * (0.3 + 0.7 * rip)",
+    "r_cyan": "exp(-((x - 642.0) / (24.0 + 0.26 * max(0.0, y - 405.0))) ** 2) * refl_env * (0.3 + 0.7 * rip)",
+    "r_amber": "exp(-((x - 800.0) / (26.0 + 0.32 * max(0.0, y - 405.0))) ** 2) * refl_env * (0.3 + 0.7 * rip)",
+    "r_cool": "exp(-((x - 490.0) / 150.0) ** 2) * refl_env * (0.4 + 0.6 * rip)",
+    "r_warm": "(exp(-((x - 76.0) / 55.0) ** 2) + 0.9 * exp(-((x - 355.0) / 45.0) ** 2) + 0.9 * exp(-((x - 640.0) / 55.0) ** 2) + 0.7 * exp(-((x - 895.0) / 45.0) ** 2)) * refl_env * (0.3 + 0.7 * rip)",
+    "p_refl": "exp(-((x - 628.0 + 2.0 * sin(y * 0.22)) / (18.0 + 0.25 * max(0.0, y - 505.0))) ** 2) * smoothstep(503.0, 512.0, y) * (1 - smoothstep(534.0, 545.0, y)) * (0.45 + 0.55 * rip)",
+    "rq1": "x - 0.24 * y",
+    "rf1": "rq1 % 10.0",
+    "rs1": "abs(rf1 - 5.0)",
+    "rc1": "floor(rq1 / 10.0)",
+    "rd1": "0.5 + 0.5 * sin(y * 0.30 + noise(rc1 * 7.3 + 1.0, 0.5, 91) * 44.0)",
+    "ra1": "(1 - smoothstep(0.4, 1.4, rs1)) * smoothstep(0.55, 0.9, rd1) * (0.35 + 0.65 * noise(rc1 * 1.7 + 2.0, y * 0.03, 93))",
+    "rq2": "x - 0.20 * y",
+    "rf2": "rq2 % 29.0",
+    "rs2": "abs(rf2 - 14.5)",
+    "rc2": "floor(rq2 / 29.0)",
+    "rd2": "0.5 + 0.5 * sin(y * 0.22 + noise(rc2 * 5.3 + 7.0, 0.5, 95) * 44.0)",
+    "ra2": "(1 - smoothstep(0.5, 1.7, rs2)) * smoothstep(0.55, 0.85, rd2) * smoothstep(0.5, 0.62, noise(rc2 * 2.1 + 4.0, 0.7, 97)) * (0.4 + 0.6 * noise(rc2 * 0.8 + 1.0, y * 0.02, 99))",
+    "cone": "((y > 198.0) * (1 - smoothstep(0.25, 1.0, abs(x - 800.0 + (y - 198.0) * 0.12) / (16.0 + (y - 198.0) * 0.28))) * exp(-(y - 198.0) / 120.0) * 0.5)",
+    "mullion_sd": "min(min(min(min(min(min(min(min(min(min(sd_box(x, y, 37, 374, 2.2, 21), sd_box(x, y, 115, 374, 2.2, 21)), sd_box(x, y, 76, 390, 52, 4)), sd_box(x, y, 325, 377, 2.4, 21)), sd_box(x, y, 385, 377, 2.4, 21)), sd_box(x, y, 608, 379, 2.4, 20)), sd_box(x, y, 672, 379, 2.4, 20)), sd_box(x, y, 870, 375, 2.2, 21)), sd_box(x, y, 920, 375, 2.2, 21)), sd_box(x, y, 640, 393, 48, 3.5)), sd_box(x, y, 895, 389, 44, 3.5))"
+  },
+  "layers": [
+    {
+      "id": "sky",
+      "type": "gradient",
+      "direction": "vertical",
+      "stops": [
+        [
+          0.0,
+          "#03060c"
+        ],
+        [
+          0.2,
+          "#07111e"
+        ],
+        [
+          0.4,
+          "#0f1e30"
+        ],
+        [
+          0.58,
+          "#1a2d42"
+        ],
+        [
+          0.68,
+          "#24394c"
+        ],
+        [
+          0.78,
+          "#1a2836"
+        ],
+        [
+          1.0,
+          "#070b11"
+        ]
+      ]
+    },
+    {
+      "id": "sky_glow",
+      "type": "radial",
+      "center": [
+        0.5,
+        0.6
+      ],
+      "radius": 0.55,
+      "stops": [
+        [
+          0.0,
+          "#c47a5c"
+        ],
+        [
+          0.3,
+          "#7d5568"
+        ],
+        [
+          0.65,
+          "#38455c"
+        ],
+        [
+          1.0,
+          "#263c52"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.1, 1.0, sqrt(((u - 0.5) * aspect) ** 2 + (v - 0.60) ** 2) / 0.45)) * 0.6",
+      "blend": "screen"
+    },
+    {
+      "id": "far_towers",
+      "type": "sdf",
+      "sdf": "far_sd",
+      "fill": "#132238"
+    },
+    {
+      "id": "far_windows",
+      "type": "field",
+      "field": "fwn",
+      "colors": [
+        [
+          0.35,
+          "#fbcf8d"
+        ],
+        [
+          0.62,
+          "#ffdca6"
+        ],
+        [
+          0.7,
+          "#8cd7f6"
+        ],
+        [
+          0.9,
+          "#c7eeff"
+        ]
+      ],
+      "alpha": "fwalpha"
+    },
+    {
+      "id": "far_beacons",
+      "type": "sdf",
+      "sdf": "beacons",
+      "fill": "#ff4b57",
+      "opacity": 0.9
+    },
+    {
+      "id": "far_haze",
+      "type": "field",
+      "field": "fog",
+      "colors": [
+        [
+          0.3,
+          "#243b50"
+        ],
+        [
+          0.7,
+          "#3c556b"
+        ]
+      ],
+      "alpha": "smoothstep(0.45, 0.63, v) * (1 - smoothstep(0.68, 0.8, v)) * 0.45"
+    },
+    {
+      "id": "mid_0",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 75, 331, 75, 76)",
+      "fill": "#0c1824"
+    },
+    {
+      "id": "mid_1",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 220, 351, 70, 56)",
+      "fill": "#101e2b"
+    },
+    {
+      "id": "mid_2",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 355, 321, 65, 86)",
+      "fill": "#0d1925"
+    },
+    {
+      "id": "mid_3",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 490, 346, 70, 61)",
+      "fill": "#0a1420"
+    },
+    {
+      "id": "mid_4",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 635, 326, 75, 81)",
+      "fill": "#0e1c28"
+    },
+    {
+      "id": "mid_5",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 770, 353.5, 60, 53.5)",
+      "fill": "#0c1824"
+    },
+    {
+      "id": "mid_6",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 895, 316, 65, 91)",
+      "fill": "#0b1521"
+    },
+    {
+      "id": "roof_details",
+      "type": "sdf",
+      "sdf": "roof_details",
+      "fill": "#0b1622"
+    },
+    {
+      "id": "mid_windows",
+      "type": "field",
+      "field": "mwn",
+      "colors": [
+        [
+          0.35,
+          "#ffcf8c"
+        ],
+        [
+          0.55,
+          "#ffdfae"
+        ],
+        [
+          0.64,
+          "#8fd6f2"
+        ],
+        [
+          0.85,
+          "#cdf0ff"
+        ]
+      ],
+      "alpha": "mwalpha"
+    },
+    {
+      "id": "glow_shopA",
+      "type": "radial",
+      "center": [
+        0.0792,
+        0.6926
+      ],
+      "radius": 0.3,
+      "stops": [
+        [
+          0.0,
+          "#ffd28b"
+        ],
+        [
+          0.45,
+          "#e5a35d"
+        ],
+        [
+          1.0,
+          "#b07c4b"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.04, 1.0, sqrt((x - 76.0) ** 2 + (y - 374.0) ** 2) / 135.0)) ** 1.8 * 0.45",
+      "blend": "screen"
+    },
+    {
+      "id": "glow_shopB",
+      "type": "radial",
+      "center": [
+        0.3698,
+        0.6981
+      ],
+      "radius": 0.26,
+      "stops": [
+        [
+          0.0,
+          "#bfe4f2"
+        ],
+        [
+          0.5,
+          "#6ea4ba"
+        ],
+        [
+          1.0,
+          "#3a5e70"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.04, 1.0, sqrt((x - 355.0) ** 2 + (y - 377.0) ** 2) / 110.0)) ** 1.8 * 0.42",
+      "blend": "screen"
+    },
+    {
+      "id": "glow_shopC",
+      "type": "radial",
+      "center": [
+        0.6667,
+        0.7019
+      ],
+      "radius": 0.28,
+      "stops": [
+        [
+          0.0,
+          "#ffc47a"
+        ],
+        [
+          0.5,
+          "#d98a4d"
+        ],
+        [
+          1.0,
+          "#8f5c39"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.04, 1.0, sqrt((x - 640.0) ** 2 + (y - 379.0) ** 2) / 120.0)) ** 1.8 * 0.45",
+      "blend": "screen"
+    },
+    {
+      "id": "glow_shopD",
+      "type": "radial",
+      "center": [
+        0.9323,
+        0.6944
+      ],
+      "radius": 0.26,
+      "stops": [
+        [
+          0.0,
+          "#86d7ee"
+        ],
+        [
+          0.5,
+          "#478ba4"
+        ],
+        [
+          1.0,
+          "#2c5466"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.04, 1.0, sqrt((x - 895.0) ** 2 + (y - 375.0) ** 2) / 110.0)) ** 1.8 * 0.42",
+      "blend": "screen"
+    },
+    {
+      "id": "shop_dim1",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 240, 385, 26, 15)",
+      "fill": "#6b533a",
+      "opacity": 0.75
+    },
+    {
+      "id": "shop_dim2",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 490, 386, 30, 14)",
+      "fill": "#2c4a57",
+      "opacity": 0.8
+    },
+    {
+      "id": "shop_dim3",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 770, 386, 30, 14)",
+      "fill": "#5c4d38",
+      "opacity": 0.8
+    },
+    {
+      "id": "shop_A",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 76, 374, 52, 21)",
+      "fill": "#ffce86",
+      "opacity": 0.95
+    },
+    {
+      "id": "shop_B",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 355, 377, 43, 21)",
+      "fill": "#cfe7f1",
+      "opacity": 0.95
+    },
+    {
+      "id": "shop_C",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 640, 379, 48, 20)",
+      "fill": "#ffbd6b",
+      "opacity": 0.95
+    },
+    {
+      "id": "shop_D",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 895, 375, 44, 21)",
+      "fill": "#9bdff3",
+      "opacity": 0.95
+    },
+    {
+      "id": "shop_warm_tex",
+      "type": "field",
+      "field": "shoptex",
+      "colors": [
+        [
+          0.3,
+          "#8f5f34"
+        ],
+        [
+          0.55,
+          "#ffc87c"
+        ],
+        [
+          0.8,
+          "#ffe3b3"
+        ]
+      ],
+      "alpha": "shopwarm_a"
+    },
+    {
+      "id": "shop_cool_tex",
+      "type": "field",
+      "field": "shoptex",
+      "colors": [
+        [
+          0.3,
+          "#5e8798"
+        ],
+        [
+          0.55,
+          "#c9e6f0"
+        ],
+        [
+          0.8,
+          "#eefaff"
+        ]
+      ],
+      "alpha": "shopcool_a"
+    },
+    {
+      "id": "shop_mullions",
+      "type": "sdf",
+      "sdf": "mullion_sd",
+      "fill": "#07111a"
+    },
+    {
+      "id": "awn_A",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 76, 348, 56, 5)",
+      "fill": "#8e3344"
+    },
+    {
+      "id": "awn_B",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 355, 352, 46, 5)",
+      "fill": "#1d3a4a"
+    },
+    {
+      "id": "awn_C",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 640, 356, 51, 4.5)",
+      "fill": "#0e4c5c"
+    },
+    {
+      "id": "awn_D",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 895, 350, 47, 4.5)",
+      "fill": "#1a3b46"
+    },
+    {
+      "id": "glow_neon_pink",
+      "type": "radial",
+      "center": [
+        0.174,
+        0.6037
+      ],
+      "radius": 0.32,
+      "stops": [
+        [
+          0.0,
+          "#ff5c93"
+        ],
+        [
+          0.4,
+          "#d2477c"
+        ],
+        [
+          1.0,
+          "#8a3860"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.04, 1.0, sqrt((x - 167.0) ** 2 + (y - 326.0) ** 2) / 105.0)) ** 1.7 * 0.55",
+      "blend": "screen"
+    },
+    {
+      "id": "sign_pink_board",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 167, 326, 18, 42, 4)",
+      "fill": "#0b1320"
+    },
+    {
+      "id": "sign_pink_border",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 167, 326, 18, 42, 4)",
+      "stroke": 1.8,
+      "fill": "#ff5c93"
+    },
+    {
+      "id": "sign_pink_text",
+      "type": "text",
+      "text": "雨\n夜",
+      "x": 167.0,
+      "y": 323.0,
+      "font": "songti",
+      "size": 30.0,
+      "color": "#ffd3e2",
+      "anchor": "mm",
+      "spacing": 4.0,
+      "align": "center"
+    },
+    {
+      "id": "sign24_board",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 355, 336, 24, 9, 2)",
+      "fill": "#0d1720"
+    },
+    {
+      "id": "sign24_text",
+      "type": "text",
+      "text": "24H",
+      "x": 355.0,
+      "y": 336.0,
+      "font": "arial",
+      "size": 13.0,
+      "color": "#ffe9b3",
+      "anchor": "mm",
+      "tracking": 1.5
+    },
+    {
+      "id": "glow_neon_cyan",
+      "type": "radial",
+      "center": [
+        0.6688,
+        0.613
+      ],
+      "radius": 0.28,
+      "stops": [
+        [
+          0.0,
+          "#3fd4f2"
+        ],
+        [
+          0.5,
+          "#2b9ac0"
+        ],
+        [
+          1.0,
+          "#1e6688"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.04, 1.0, sqrt((x - 642.0) ** 2 + (y - 331.0) ** 2) / 90.0)) ** 1.7 * 0.5",
+      "blend": "screen"
+    },
+    {
+      "id": "sign_cyan_board",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 642, 331, 30, 17, 3)",
+      "fill": "#08131d"
+    },
+    {
+      "id": "sign_cyan_border",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 642, 331, 30, 17, 3)",
+      "stroke": 1.6,
+      "fill": "#3fd0ef"
+    },
+    {
+      "id": "sign_cyan_text",
+      "type": "text",
+      "text": "BAR",
+      "x": 642.0,
+      "y": 331.0,
+      "font": "arial",
+      "size": 22.0,
+      "color": "#d4f6ff",
+      "anchor": "mm",
+      "tracking": 4.0
+    },
+    {
+      "id": "lamp_pole",
+      "type": "sdf",
+      "sdf": "min(sd_box(x, y, 838, 300, 2.4, 107), sd_segment(x, y, 838, 196, 803, 196) - 2.2)",
+      "fill": "#04080e"
+    },
+    {
+      "id": "lamp_head",
+      "type": "sdf",
+      "sdf": "sd_ellipse(x, y, 800, 198, 14, 5.5)",
+      "fill": "#fff0c8"
+    },
+    {
+      "id": "lamp_glow",
+      "type": "radial",
+      "center": [
+        0.8333,
+        0.3667
+      ],
+      "radius": 0.42,
+      "stops": [
+        [
+          0.0,
+          "#fff1cf"
+        ],
+        [
+          0.3,
+          "#ffd68f"
+        ],
+        [
+          0.7,
+          "#e0a45f"
+        ],
+        [
+          1.0,
+          "#a87b4e"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(0.03, 1.0, sqrt((x - 800.0) ** 2 + (y - 198.0) ** 2) / 170.0)) ** 1.5 * 0.8",
+      "blend": "screen"
+    },
+    {
+      "id": "lamp_cone",
+      "type": "field",
+      "field": "cone",
+      "color": "#ffd18c",
+      "alpha": "cone",
+      "blend": "screen"
+    },
+    {
+      "id": "road",
+      "type": "gradient",
+      "direction": "vertical",
+      "stops": [
+        [
+          0.74,
+          "#1b2a36"
+        ],
+        [
+          0.82,
+          "#111b26"
+        ],
+        [
+          0.93,
+          "#080e15"
+        ],
+        [
+          1.0,
+          "#04070c"
+        ]
+      ],
+      "alpha": "smoothstep(398.0, 407.0, y)"
+    },
+    {
+      "id": "curb_gleam",
+      "type": "field",
+      "field": "roadtex",
+      "color": "#5d788c",
+      "alpha": "exp(-((y - 410.0) / 3.0) ** 2) * (0.4 + 0.6 * noise(u * 18.0, 0.5, 81)) * 0.4",
+      "blend": "screen"
+    },
+    {
+      "id": "road_tex",
+      "type": "field",
+      "field": "roadtex",
+      "colors": [
+        [
+          0.3,
+          "#0a1118"
+        ],
+        [
+          0.55,
+          "#152330"
+        ],
+        [
+          0.75,
+          "#233a4a"
+        ]
+      ],
+      "alpha": "smoothstep(407.0, 415.0, y) * (0.25 + 0.35 * smoothstep(0.4, 0.7, roadtex))"
+    },
+    {
+      "id": "zebra",
+      "type": "field",
+      "field": "worn",
+      "colors": [
+        [
+          0.3,
+          "#3c4b53"
+        ],
+        [
+          0.7,
+          "#96a5aa"
+        ]
+      ],
+      "alpha": "(1 - smoothstep(-1.0, 1.0, zebra_d)) * 0.33 * (0.6 + 0.4 * smoothstep(0.35, 0.65, worn))"
+    },
+    {
+      "id": "refl_cool",
+      "type": "field",
+      "field": "rip",
+      "colors": [
+        [
+          0.2,
+          "#2c4c68"
+        ],
+        [
+          0.8,
+          "#6a8faa"
+        ]
+      ],
+      "alpha": "r_cool * 0.34",
+      "blend": "screen"
+    },
+    {
+      "id": "refl_warm",
+      "type": "field",
+      "field": "rip",
+      "colors": [
+        [
+          0.2,
+          "#ffb866"
+        ],
+        [
+          0.8,
+          "#ffe2b2"
+        ]
+      ],
+      "alpha": "r_warm * 0.55",
+      "blend": "screen"
+    },
+    {
+      "id": "refl_pink",
+      "type": "field",
+      "field": "rip",
+      "colors": [
+        [
+          0.2,
+          "#e74282"
+        ],
+        [
+          0.8,
+          "#ffb2cd"
+        ]
+      ],
+      "alpha": "r_pink * 0.9",
+      "blend": "screen"
+    },
+    {
+      "id": "refl_cyan",
+      "type": "field",
+      "field": "rip",
+      "colors": [
+        [
+          0.2,
+          "#25a9c9"
+        ],
+        [
+          0.8,
+          "#9fe9ff"
+        ]
+      ],
+      "alpha": "r_cyan * 0.8",
+      "blend": "screen"
+    },
+    {
+      "id": "refl_amber",
+      "type": "field",
+      "field": "rip",
+      "colors": [
+        [
+          0.2,
+          "#ffbe72"
+        ],
+        [
+          0.8,
+          "#fff0c8"
+        ]
+      ],
+      "alpha": "r_amber * 0.75",
+      "blend": "screen"
+    },
+    {
+      "id": "ped_refl",
+      "type": "field",
+      "field": "rip",
+      "colors": [
+        [
+          0.2,
+          "#03060b"
+        ],
+        [
+          0.8,
+          "#101b28"
+        ]
+      ],
+      "alpha": "p_refl * 0.5"
+    },
+    {
+      "id": "ped_legs",
+      "type": "sdf",
+      "sdf": "min(sd_segment(x, y, 617, 492, 611, 518) - 4.2, sd_segment(x, y, 638, 492, 646, 518) - 4.2)",
+      "fill": "#070c13"
+    },
+    {
+      "id": "ped_boots",
+      "type": "sdf",
+      "sdf": "min(sd_ellipse(x, y, 608, 519.5, 8, 3.6), sd_ellipse(x, y, 648, 519.5, 8, 3.6))",
+      "fill": "#05090f"
+    },
+    {
+      "id": "ped_coat",
+      "type": "sdf",
+      "sdf": "sd_polygon(x, y, [[601,430],[651,430],[659,498],[593,498]])",
+      "fill": "#0a121c"
+    },
+    {
+      "id": "ped_head",
+      "type": "sdf",
+      "sdf": "sd_circle(x, y, 626, 421, 9.5)",
+      "fill": "#0a121c"
+    },
+    {
+      "id": "ped_arm",
+      "type": "sdf",
+      "sdf": "sd_segment(x, y, 641, 437, 650, 430) - 3.2",
+      "fill": "#0a121c"
+    },
+    {
+      "id": "umb_handle",
+      "type": "sdf",
+      "sdf": "sd_segment(x, y, 632, 388, 642, 437) - 1.5",
+      "fill": "#0a1118"
+    },
+    {
+      "id": "umb_rim",
+      "type": "sdf",
+      "sdf": "max(sd_ellipse(x, y, 633.5, 386, 58, 31), y - 386.5)",
+      "fill": "#5d7791",
+      "opacity": 0.75
+    },
+    {
+      "id": "umb_dome",
+      "type": "sdf",
+      "sdf": "min(max(sd_ellipse(x, y, 632, 388, 60, 33), y - 388.5), min(min(sd_circle(x, y, 585, 388, 12), sd_circle(x, y, 609, 389, 12)), min(sd_circle(x, y, 655, 389, 12), sd_circle(x, y, 679, 388, 12))))",
+      "fill": "#0b131c"
+    },
+    {
+      "id": "umb_ribs",
+      "type": "sdf",
+      "sdf": "min(min(sd_segment(x, y, 632, 356, 589, 387), sd_segment(x, y, 632, 356, 611, 389)), min(min(sd_segment(x, y, 632, 356, 653, 389), sd_segment(x, y, 632, 356, 676, 387)), sd_segment(x, y, 632, 356, 632, 390))) - 0.7",
+      "fill": "#223446",
+      "opacity": 0.75
+    },
+    {
+      "id": "umb_tip",
+      "type": "sdf",
+      "sdf": "sd_segment(x, y, 632, 355.5, 632, 348) - 1.2",
+      "fill": "#0a121b"
+    },
+    {
+      "id": "rain_far",
+      "type": "field",
+      "field": "rd1",
+      "color": "#a9c5da",
+      "alpha": "ra1 * 0.24",
+      "blend": "screen"
+    },
+    {
+      "id": "rain_near",
+      "type": "field",
+      "field": "rd2",
+      "color": "#cfe2f0",
+      "alpha": "ra2 * 0.4",
+      "blend": "screen"
+    },
+    {
+      "id": "bokeh",
+      "type": "stars",
+      "count": 26,
+      "seed": 77,
+      "x_range": [
+        0.02,
+        0.98
+      ],
+      "y_range": [
+        0.0,
+        0.72
+      ],
+      "radius": [
+        2.0,
+        5.5
+      ],
+      "brightness": [
+        0.06,
+        0.24
+      ],
+      "color": "#9fc2db",
+      "blend": "screen",
+      "opacity": 0.55
+    },
+    {
+      "id": "splashes",
+      "type": "stars",
+      "count": 70,
+      "seed": 13,
+      "x_range": [
+        0.04,
+        0.96
+      ],
+      "y_range": [
+        0.76,
+        0.99
+      ],
+      "radius": [
+        0.3,
+        1.3
+      ],
+      "brightness": [
+        0.15,
+        0.8
+      ],
+      "color": "#cfe6f6",
+      "blend": "screen",
+      "opacity": 0.5
+    },
+    {
+      "id": "rain_mist",
+      "type": "gradient",
+      "direction": "vertical",
+      "stops": [
+        [
+          0.0,
+          "#43566a"
+        ],
+        [
+          0.5,
+          "#31465a"
+        ],
+        [
+          1.0,
+          "#1a2735"
+        ]
+      ],
+      "alpha": "0.08 + 0.05 * fbm(u * 2.0, v * 3.0, 3, 2.0, 0.5, 509)",
+      "blend": "screen"
+    }
+  ],
+  "post": [
+    {
+      "type": "bloom",
+      "strength": 0.42,
+      "threshold": 0.56,
+      "radius": 24
+    },
+    {
+      "type": "saturation",
+      "amount": 1.1
+    },
+    {
+      "type": "contrast",
+      "amount": 1.09,
+      "pivot": 0.42
+    },
+    {
+      "type": "vignette",
+      "strength": 0.36,
+      "power": 1.6
+    },
+    {
+      "type": "grain",
+      "amount": 0.007,
+      "mono": true
+    }
+  ]
+}

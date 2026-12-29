@@ -1,0 +1,1032 @@
+{
+ "gvl": "1.0",
+ "name": "phase4-snow-lake",
+ "description": "Alpine lake at dawn: field-based snow ranges, mirrored reflection with ripple displacement, snow-dusted rocky banks, mist and sun glitter.",
+ "style": "procedural landscape, cool blue with warm sunrise edge",
+ "seed": 20261221,
+ "dither": 0.6,
+ "canvas": {
+  "width": 960,
+  "height": 540,
+  "supersample": 2,
+  "background": "#061a33"
+ },
+ "palette": {
+  "ice": "#dbeaf3",
+  "ink": "#0d1620"
+ },
+ "vars": {
+  "water": 0.5305555555555556,
+  "sun_t": "sqrt(((u-0.72)*960.0)**2 + ((v-0.405)*540.0)**2) / 162.0",
+  "top_far": "(0.497 - (0.050*exp(-((u-0.50)/0.13)**2) + 0.040*exp(-((u-0.86)/0.12)**2) + 0.030*exp(-((u-0.20)/0.10)**2) + 0.020*exp(-((u-0.68)/0.08)**2)) + (0.014*(ridge(u*11.0, 0.77, 3, 2.0, 0.5, 9)-0.5)))",
+  "top_far_l": "(0.497 - (0.050*exp(-(((u - 0.004)-0.50)/0.13)**2) + 0.040*exp(-(((u - 0.004)-0.86)/0.12)**2) + 0.030*exp(-(((u - 0.004)-0.20)/0.10)**2) + 0.020*exp(-(((u - 0.004)-0.68)/0.08)**2)) + (0.014*(ridge((u - 0.004)*11.0, 0.77, 3, 2.0, 0.5, 9)-0.5)))",
+  "top_far_r": "(0.497 - (0.050*exp(-(((u + 0.004)-0.50)/0.13)**2) + 0.040*exp(-(((u + 0.004)-0.86)/0.12)**2) + 0.030*exp(-(((u + 0.004)-0.20)/0.10)**2) + 0.020*exp(-(((u + 0.004)-0.68)/0.08)**2)) + (0.014*(ridge((u + 0.004)*11.0, 0.77, 3, 2.0, 0.5, 9)-0.5)))",
+  "slope_far": "np.clip(0.5 + (top_far_l - top_far_r) * 16.0, 0.0, 1.0)",
+  "far_mask": "np.clip((v - top_far) * 480.0 + 0.5, 0.0, 1.0) * (1.0 - smoothstep(water - 0.001, water + 0.002, v))",
+  "far_val": "0.27 + 0.33*(1.0 - np.clip((v - top_far)/0.055, 0.0, 1.0)) + 0.18*(fbm(u*26.0, v*70.0, 3, 2.0, 0.5, 61)-0.5) + 0.14*slope_far + 0.12*(fbm(u*65.0, v*180.0, 3, 2.0, 0.5, 17)-0.5)",
+  "top_main": "(0.507 - (0.335*exp(-((u-0.335)/0.130)**2) + 0.205*exp(-((u-0.585)/0.105)**2) + 0.085*exp(-((u-0.120)/0.110)**2) + 0.055*exp(-((u-0.880)/0.140)**2)) + (0.030*(ridge(u*13.0, 0.33, 4, 2.0, 0.5, 23)-0.5) + 0.018*(ridge(u*37.0, 1.1, 3, 2.0, 0.5, 71)-0.5)))",
+  "top_main_l": "(0.507 - (0.335*exp(-(((u - 0.004)-0.335)/0.130)**2) + 0.205*exp(-(((u - 0.004)-0.585)/0.105)**2) + 0.085*exp(-(((u - 0.004)-0.120)/0.110)**2) + 0.055*exp(-(((u - 0.004)-0.880)/0.140)**2)) + (0.030*(ridge((u - 0.004)*13.0, 0.33, 4, 2.0, 0.5, 23)-0.5) + 0.018*(ridge((u - 0.004)*37.0, 1.1, 3, 2.0, 0.5, 71)-0.5)))",
+  "top_main_r": "(0.507 - (0.335*exp(-(((u + 0.004)-0.335)/0.130)**2) + 0.205*exp(-(((u + 0.004)-0.585)/0.105)**2) + 0.085*exp(-(((u + 0.004)-0.120)/0.110)**2) + 0.055*exp(-(((u + 0.004)-0.880)/0.140)**2)) + (0.030*(ridge((u + 0.004)*13.0, 0.33, 4, 2.0, 0.5, 23)-0.5) + 0.018*(ridge((u + 0.004)*37.0, 1.1, 3, 2.0, 0.5, 71)-0.5)))",
+  "slope_main": "np.clip(0.5 + (top_main_l - top_main_r) * 16.0, 0.0, 1.0)",
+  "main_mask": "np.clip((v - top_main) * 480.0 + 0.5, 0.0, 1.0) * (1.0 - smoothstep(water - 0.001, water + 0.002, v))",
+  "snow_depth": "(0.075 + 0.085*noise(u*8.0, 0.4, 27) + 0.05*slope_main + 0.03*(noise(u*27.0, 0.6, 55)-0.5))",
+  "snowmask": "((1.0 - smoothstep(snow_depth - 0.012, snow_depth + 0.012, v - top_main)) * (1.0 - 0.9*smoothstep(0.60, 0.72, fbm(u*36.0, (v - top_main)*90.0, 4, 2.0, 0.5, 77)) * smoothstep(0.02, 0.10, v - top_main)))",
+  "rock_val": "0.20 + 0.55*slope_main + 0.26*(fbm(u*22.0, v*58.0, 4, 2.0, 0.5, 91)-0.5) + 0.16*(fbm(u*80.0, v*160.0, 3, 2.0, 0.5, 31)-0.5)",
+  "snow_val": "0.30 + 0.46*slope_main + 0.26*(fbm(u*42.0, (v - top_main)*120.0, 4, 2.0, 0.5, 33)-0.5) + 0.20*(1.0 - np.clip((v - top_main)/np.maximum(snow_depth, 0.03), 0.0, 1.0))",
+  "warm_snow": "snowmask * main_mask * slope_main**2",
+  "vr": "2.0*water - v",
+  "ur": "u + (v - water) * (0.013 * sin((v - water) * 155.0 + u * 9.0) + 0.008 * sin((v - water) * 360.0 + u * 27.0 + 1.0) + 0.0035 * sin(u * 57.0 - v * 520.0))",
+  "top_ref": "(0.507 - (0.335*exp(-((ur-0.335)/0.130)**2) + 0.205*exp(-((ur-0.585)/0.105)**2) + 0.085*exp(-((ur-0.120)/0.110)**2) + 0.055*exp(-((ur-0.880)/0.140)**2)) + (0.030*(ridge(ur*13.0, 0.33, 4, 2.0, 0.5, 23)-0.5) + 0.018*(ridge(ur*37.0, 1.1, 3, 2.0, 0.5, 71)-0.5)))",
+  "top_ref_l": "(0.507 - (0.335*exp(-(((ur - 0.004)-0.335)/0.130)**2) + 0.205*exp(-(((ur - 0.004)-0.585)/0.105)**2) + 0.085*exp(-(((ur - 0.004)-0.120)/0.110)**2) + 0.055*exp(-(((ur - 0.004)-0.880)/0.140)**2)) + (0.030*(ridge((ur - 0.004)*13.0, 0.33, 4, 2.0, 0.5, 23)-0.5) + 0.018*(ridge((ur - 0.004)*37.0, 1.1, 3, 2.0, 0.5, 71)-0.5)))",
+  "top_ref_r": "(0.507 - (0.335*exp(-(((ur + 0.004)-0.335)/0.130)**2) + 0.205*exp(-(((ur + 0.004)-0.585)/0.105)**2) + 0.085*exp(-(((ur + 0.004)-0.120)/0.110)**2) + 0.055*exp(-(((ur + 0.004)-0.880)/0.140)**2)) + (0.030*(ridge((ur + 0.004)*13.0, 0.33, 4, 2.0, 0.5, 23)-0.5) + 0.018*(ridge((ur + 0.004)*37.0, 1.1, 3, 2.0, 0.5, 71)-0.5)))",
+  "slope_ref": "np.clip(0.5 + (top_ref_l - top_ref_r) * 16.0, 0.0, 1.0)",
+  "ref_mask": "np.clip((vr - top_ref) * 480.0 + 0.5, 0.0, 1.0) * smoothstep(water, water + 0.002, v)",
+  "snow_depth_ref": "(0.075 + 0.085*noise(ur*8.0, 0.4, 27) + 0.05*slope_ref + 0.03*(noise(ur*27.0, 0.6, 55)-0.5))",
+  "snowmask_ref": "((1.0 - smoothstep(snow_depth_ref - 0.012, snow_depth_ref + 0.012, vr - top_ref)) * (1.0 - 0.9*smoothstep(0.60, 0.72, fbm(ur*36.0, (vr - top_ref)*90.0, 4, 2.0, 0.5, 77)) * smoothstep(0.02, 0.10, vr - top_ref)))",
+  "ref_rock_val": "0.16 + 0.50*slope_ref + 0.26*(fbm(ur*22.0, vr*58.0, 4, 2.0, 0.5, 91)-0.5) + 0.16*(fbm(ur*80.0, vr*160.0, 3, 2.0, 0.5, 31)-0.5)",
+  "ref_snow_val": "0.28 + 0.42*slope_ref + 0.24*(fbm(ur*42.0, (vr - top_ref)*120.0, 4, 2.0, 0.5, 33)-0.5) + 0.18*(1.0 - np.clip((vr - top_ref)/np.maximum(snow_depth_ref, 0.03), 0.0, 1.0))",
+  "ref_fade": "(1.0 - 0.42*smoothstep(water, 1.0, v))",
+  "top_far_ref": "(0.497 - (0.050*exp(-((ur-0.50)/0.13)**2) + 0.040*exp(-((ur-0.86)/0.12)**2) + 0.030*exp(-((ur-0.20)/0.10)**2) + 0.020*exp(-((ur-0.68)/0.08)**2)) + (0.014*(ridge(ur*11.0, 0.77, 3, 2.0, 0.5, 9)-0.5)))",
+  "far_ref_mask": "np.clip((vr - top_far_ref) * 480.0 + 0.5, 0.0, 1.0) * smoothstep(water, water + 0.002, v)",
+  "far_ref_val": "0.25 + 0.28*(1.0 - np.clip((vr - top_far_ref)/0.055, 0.0, 1.0)) + 0.18*(fbm(ur*26.0, vr*70.0, 3, 2.0, 0.5, 61)-0.5)",
+  "glint": "exp(-((u - 0.72)/(0.022 + 0.10*(v - water)))**2) * smoothstep(water + 0.002, water + 0.02, v) * (1.0 - smoothstep(0.82, 1.0, v)) * (0.10 + 0.90*np.maximum(0.0, sin((v - water)*330.0 + sin(u*43.0)*1.5 + noise(u*21.0, v*160.0, 7)*2.0))**6)",
+  "ripple": "fbm(u*5.0, v*95.0 + 2.0, 4, 2.0, 0.5, 41)",
+  "ripple_dark": "fbm(u*4.0 + 3.0, v*74.0, 3, 2.0, 0.5, 83)",
+  "mist_shore": "fbm(u*3.5, v*40.0, 4, 2.0, 0.5, 57)",
+  "mist_mid": "fbm(u*4.5, v*30.0, 4, 2.0, 0.5, 73)",
+  "bank_l": "0.945 - 0.105*exp(-((u-0.02)/0.17)**2) - 0.035*exp(-((u-0.245)/0.06)**2) + 0.05*(ridge(u*21.0, 0.33, 3, 2.0, 0.5, 13)-0.5) + 1.6*max(0.0, u-0.31)",
+  "bank_r": "0.958 - 0.060*exp(-((u-0.97)/0.10)**2) - 0.025*exp(-((u-0.86)/0.05)**2) + 0.05*(ridge(u*21.0, 1.9, 3, 2.0, 0.5, 41)-0.5) + 1.0*max(0.0, 0.80-u)",
+  "mask_l": "np.clip((v - bank_l) * 420.0 + 0.5, 0.0, 1.0)",
+  "mask_r": "np.clip((v - bank_r) * 420.0 + 0.5, 0.0, 1.0)",
+  "bank_val_l": "0.26 + 0.46*np.clip((v - bank_l)*9.0, 0.0, 1.0) + 0.40*(ridge(u*36.0, v*48.0, 4, 2.0, 0.5, 61)-0.45) + 0.24*(noise(u*90.0, v*150.0, 5)-0.5)",
+  "bank_val_r": "0.26 + 0.46*np.clip((v - bank_r)*9.0, 0.0, 1.0) + 0.40*(ridge(u*38.0, v*52.0, 4, 2.0, 0.5, 97)-0.45) + 0.24*(noise(u*92.0, v*150.0, 6)-0.5)",
+  "bsnow_depth_l": "0.016 + 0.035*noise(u*22.0, 0.7, 33) + 0.020*noise(u*60.0, 0.2, 21)",
+  "bsnow_depth_r": "0.016 + 0.030*noise(u*22.0, 1.7, 35) + 0.020*noise(u*60.0, 1.2, 25)",
+  "bsnow_mask_l": "mask_l * (1.0 - smoothstep(bsnow_depth_l - 0.006, bsnow_depth_l + 0.008, v - bank_l))",
+  "bsnow_mask_r": "mask_r * (1.0 - smoothstep(bsnow_depth_r - 0.006, bsnow_depth_r + 0.008, v - bank_r))",
+  "bsnow_val_l": "0.55 + 0.25*noise(u*70.0, v*140.0, 9) + 0.20*(1.0 - np.clip((v - bank_l)/np.maximum(bsnow_depth_l, 0.01), 0.0, 1.0))",
+  "bsnow_val_r": "0.55 + 0.25*noise(u*70.0, v*140.0, 12) + 0.20*(1.0 - np.clip((v - bank_r)/np.maximum(bsnow_depth_r, 0.01), 0.0, 1.0))",
+  "boulder_l_d": "sd_polygon(x, y, [[40, 540], [34, 512], [46, 488], [64, 470], [86, 454], [106, 446], [128, 449], [150, 462], [168, 482], [196, 498], [222, 520], [236, 540]])",
+  "boulder_l_mask": "np.clip(0.5 - boulder_l_d, 0.0, 1.0)",
+  "boulder_l_val": "0.35 + 0.58*(ridge(x*0.075 + 1.3, y*0.11, 4, 2.0, 0.5, 113)-0.35) + 0.25*(noise(x*0.19, y*0.31, 5)-0.5) + 0.16*np.clip((x-40)/150.0, 0.0, 1.0)",
+  "boulder_l_cap_d": "sd_polygon(x, y, [[48, 493], [66, 472], [87, 457], [106, 449], [128, 452], [149, 465], [165, 484], [156, 485], [140, 474], [122, 468], [104, 468], [86, 474], [72, 485], [60, 498]])",
+  "boulder_l_cap_mask": "np.clip(0.5 - boulder_l_cap_d, 0.0, 1.0)",
+  "boulder_r_d": "sd_polygon(x, y, [[786, 540], [792, 518], [806, 500], [824, 488], [846, 478], [868, 480], [888, 492], [906, 510], [922, 526], [932, 540]])",
+  "boulder_r_mask": "np.clip(0.5 - boulder_r_d, 0.0, 1.0)",
+  "boulder_r_val": "0.35 + 0.58*(ridge(x*0.075 + 4.1, y*0.11, 4, 2.0, 0.5, 137)-0.35) + 0.25*(noise(x*0.19, y*0.31, 8)-0.5) + 0.16*np.clip((x-790)/130.0, 0.0, 1.0)",
+  "boulder_r_cap_d": "sd_polygon(x, y, [[794, 520], [808, 504], [826, 491], [846, 482], [868, 484], [884, 494], [876, 496], [858, 490], [838, 491], [820, 500], [806, 514], [798, 526]])",
+  "boulder_r_cap_mask": "np.clip(0.5 - boulder_r_cap_d, 0.0, 1.0)"
+ },
+ "layers": [
+  {
+   "id": "sky",
+   "type": "gradient",
+   "direction": "vertical",
+   "stops": [
+    [
+     0.0,
+     "#061a33"
+    ],
+    [
+     0.1,
+     "#123154"
+    ],
+    [
+     0.2,
+     "#244d79"
+    ],
+    [
+     0.3,
+     "#3d6b96"
+    ],
+    [
+     0.38,
+     "#6592b5"
+    ],
+    [
+     0.44,
+     "#95b2c5"
+    ],
+    [
+     0.48,
+     "#c6c7bb"
+    ],
+    [
+     0.505,
+     "#f0d3a8"
+    ],
+    [
+     0.522,
+     "#ffe1b5"
+    ],
+    [
+     0.532,
+     "#ffedc9"
+    ]
+   ]
+  },
+  {
+   "id": "stars",
+   "type": "stars",
+   "count": 42,
+   "seed": 3,
+   "x_range": [
+    0.0,
+    0.62
+   ],
+   "y_range": [
+    0.0,
+    0.22
+   ],
+   "radius": [
+    0.35,
+    0.9
+   ],
+   "brightness": [
+    0.12,
+    0.5
+   ],
+   "color": "#e8f1ff",
+   "blend": "screen",
+   "opacity": 0.55
+  },
+  {
+   "id": "cirrus",
+   "type": "field",
+   "field": "fbm(u*2.8 + 1.3, v*13.0 + 0.8, 5, 2.0, 0.5, 19)",
+   "colors": [
+    [
+     0.35,
+     "#5e80a2"
+    ],
+    [
+     0.55,
+     "#a9bbc8"
+    ],
+    [
+     0.72,
+     "#eed2b9"
+    ],
+    [
+     0.95,
+     "#ffe9d5"
+    ]
+   ],
+   "alpha": "smoothstep(0.50, 0.68, fbm(u*2.8 + 1.3, v*13.0 + 0.8, 5, 2.0, 0.5, 19)) * smoothstep(0.03, 0.12, v) * (1.0 - smoothstep(0.33, 0.455, v)) * 0.50",
+   "blend": "normal"
+  },
+  {
+   "id": "stratus",
+   "type": "field",
+   "field": "fbm(u*1.8 + 4.2, v*42.0 + 3.1, 4, 2.0, 0.5, 77)",
+   "colors": [
+    [
+     0.4,
+     "#b58e82"
+    ],
+    [
+     0.62,
+     "#f2c6a2"
+    ],
+    [
+     0.85,
+     "#ffe4c0"
+    ]
+   ],
+   "alpha": "smoothstep(0.54, 0.70, fbm(u*1.8 + 4.2, v*42.0 + 3.1, 4, 2.0, 0.5, 77)) * exp(-((v-0.445)/0.032)**2) * 0.72",
+   "blend": "normal"
+  },
+  {
+   "id": "horizon_glow",
+   "type": "field",
+   "field": "exp(-((v-0.505)/0.040)**2)",
+   "colors": [
+    [
+     0.0,
+     "#ffc783"
+    ],
+    [
+     1.0,
+     "#ffe8b8"
+    ]
+   ],
+   "alpha": "exp(-((v-0.505)/0.040)**2) * 0.42",
+   "blend": "screen"
+  },
+  {
+   "id": "sun_glow",
+   "type": "radial",
+   "center": [
+    0.72,
+    0.405
+   ],
+   "radius": 0.3,
+   "stops": [
+    [
+     0.0,
+     "#fff6da"
+    ],
+    [
+     0.12,
+     "#ffe4ae"
+    ],
+    [
+     0.3,
+     "#ffc175"
+    ],
+    [
+     0.55,
+     "#f59a55"
+    ],
+    [
+     0.8,
+     "#d9774a"
+    ],
+    [
+     1.0,
+     "#d9774a"
+    ]
+   ],
+   "alpha": "(1.0 - smoothstep(0.04, 1.0, sun_t)) * 0.66",
+   "blend": "screen"
+  },
+  {
+   "id": "sun_halo",
+   "type": "field",
+   "field": "sun_t",
+   "colors": [
+    [
+     0.0,
+     "#fffbe9"
+    ],
+    [
+     1.0,
+     "#ffd28a"
+    ]
+   ],
+   "alpha": "(1.0 - smoothstep(0.05, 0.30, sun_t)) * 0.85",
+   "blend": "screen"
+  },
+  {
+   "id": "sun_disc",
+   "type": "sdf",
+   "sdf": "sd_circle(x, y, 691.20, 218.70, 12.5)",
+   "fill": "#fff7e4"
+  },
+  {
+   "id": "sun_rays",
+   "type": "field",
+   "field": "np.maximum(0.0, sin(arctan2(v*540.0 - 218.7, u*960.0 - 691.2)*15.0 + 0.6))**4",
+   "colors": [
+    [
+     0.0,
+     "#ffd39a"
+    ],
+    [
+     1.0,
+     "#fff1d4"
+    ]
+   ],
+   "alpha": "np.maximum(0.0, sin(arctan2(v*540.0 - 218.7, u*960.0 - 691.2)*15.0 + 0.6))**4 * (1.0 - smoothstep(0.07, 0.62, sun_t)) * smoothstep(0.07, 0.14, sun_t) * 0.21",
+   "blend": "screen"
+  },
+  {
+   "id": "far_range",
+   "type": "field",
+   "field": "far_val",
+   "colors": [
+    [
+     0.0,
+     "#6486a6"
+    ],
+    [
+     0.25,
+     "#7f9fbb"
+    ],
+    [
+     0.5,
+     "#a3bed4"
+    ],
+    [
+     0.7,
+     "#c5d9e6"
+    ],
+    [
+     0.86,
+     "#e6eef3"
+    ],
+    [
+     1.0,
+     "#fbf7ef"
+    ]
+   ],
+   "alpha": "far_mask * 0.96",
+   "blend": "normal"
+  },
+  {
+   "id": "haze_mid",
+   "type": "field",
+   "field": "mist_mid",
+   "colors": [
+    [
+     0.3,
+     "#bfd2df"
+    ],
+    [
+     0.7,
+     "#f1f6f9"
+    ]
+   ],
+   "alpha": "exp(-((v - 0.492)/0.020)**2) * (0.28 + 0.42*mist_mid) * smoothstep(0.03, 0.10, v)",
+   "blend": "screen"
+  },
+  {
+   "id": "main_rock",
+   "type": "field",
+   "field": "rock_val",
+   "colors": [
+    [
+     0.0,
+     "#14263a"
+    ],
+    [
+     0.3,
+     "#2b4359"
+    ],
+    [
+     0.55,
+     "#526a7e"
+    ],
+    [
+     0.75,
+     "#8493a1"
+    ],
+    [
+     1.0,
+     "#c6b49b"
+    ]
+   ],
+   "alpha": "main_mask * 0.985",
+   "blend": "normal"
+  },
+  {
+   "id": "main_snow",
+   "type": "field",
+   "field": "snow_val",
+   "colors": [
+    [
+     0.0,
+     "#7d9ab7"
+    ],
+    [
+     0.3,
+     "#a5bfd6"
+    ],
+    [
+     0.58,
+     "#cfe1ee"
+    ],
+    [
+     0.82,
+     "#f0f6fa"
+    ],
+    [
+     1.0,
+     "#fffaf0"
+    ]
+   ],
+   "alpha": "main_mask * snowmask * 0.97",
+   "blend": "normal"
+  },
+  {
+   "id": "snow_warm",
+   "type": "field",
+   "field": "warm_snow",
+   "colors": [
+    [
+     0.0,
+     "#ffcf90"
+    ],
+    [
+     1.0,
+     "#ffecce"
+    ]
+   ],
+   "alpha": "warm_snow * 0.55",
+   "blend": "screen"
+  },
+  {
+   "id": "haze_foot",
+   "type": "field",
+   "field": "mist_mid",
+   "colors": [
+    [
+     0.2,
+     "#9fb8cb"
+    ],
+    [
+     0.8,
+     "#e8f1f6"
+    ]
+   ],
+   "alpha": "exp(-((v - 0.512)/0.018)**2) * (0.18 + 0.32*mist_mid)",
+   "blend": "screen"
+  },
+  {
+   "id": "lake_base",
+   "type": "gradient",
+   "direction": "vertical",
+   "stops": [
+    [
+     0.5306,
+     "#f6d7ae"
+    ],
+    [
+     0.56,
+     "#d9c3b0"
+    ],
+    [
+     0.6,
+     "#b0aeb4"
+    ],
+    [
+     0.66,
+     "#879cb1"
+    ],
+    [
+     0.74,
+     "#5b7c99"
+    ],
+    [
+     0.84,
+     "#355a7b"
+    ],
+    [
+     0.93,
+     "#204463"
+    ],
+    [
+     1.0,
+     "#142f4b"
+    ]
+   ],
+   "alpha": "smoothstep(water - 0.001, water + 0.002, v)",
+   "blend": "normal"
+  },
+  {
+   "id": "lake_skywarm",
+   "type": "field",
+   "field": "exp(-((u - 0.72)/0.20)**2) * exp(-(v - water)/0.13)",
+   "colors": [
+    [
+     0.0,
+     "#ffb777"
+    ],
+    [
+     1.0,
+     "#ffe3b3"
+    ]
+   ],
+   "alpha": "exp(-((u - 0.72)/0.20)**2) * exp(-(v - water)/0.13) * smoothstep(water, water + 0.003, v) * 0.55",
+   "blend": "screen"
+  },
+  {
+   "id": "far_ref",
+   "type": "field",
+   "field": "far_ref_val",
+   "colors": [
+    [
+     0.0,
+     "#4e7392"
+    ],
+    [
+     0.35,
+     "#7095b3"
+    ],
+    [
+     0.6,
+     "#93b3cb"
+    ],
+    [
+     0.82,
+     "#b7d0e0"
+    ],
+    [
+     1.0,
+     "#dbe8ef"
+    ]
+   ],
+   "alpha": "far_ref_mask * ref_fade * 0.80",
+   "blend": "normal"
+  },
+  {
+   "id": "main_ref_rock",
+   "type": "field",
+   "field": "ref_rock_val",
+   "colors": [
+    [
+     0.0,
+     "#0e2034"
+    ],
+    [
+     0.3,
+     "#233c54"
+    ],
+    [
+     0.55,
+     "#3f5970"
+    ],
+    [
+     0.75,
+     "#647d92"
+    ],
+    [
+     1.0,
+     "#9c9a95"
+    ]
+   ],
+   "alpha": "ref_mask * ref_fade * 0.84",
+   "blend": "normal"
+  },
+  {
+   "id": "main_ref_snow",
+   "type": "field",
+   "field": "ref_snow_val",
+   "colors": [
+    [
+     0.0,
+     "#6a8aa8"
+    ],
+    [
+     0.3,
+     "#8eabc4"
+    ],
+    [
+     0.58,
+     "#b9d0e1"
+    ],
+    [
+     0.82,
+     "#d9e8f2"
+    ],
+    [
+     1.0,
+     "#eef4f7"
+    ]
+   ],
+   "alpha": "ref_mask * snowmask_ref * ref_fade * 0.82",
+   "blend": "normal"
+  },
+  {
+   "id": "water_veil",
+   "type": "field",
+   "field": "v",
+   "colors": [
+    [
+     0.0,
+     "#204262"
+    ],
+    [
+     1.0,
+     "#163452"
+    ]
+   ],
+   "alpha": "(0.04 + 0.20*smoothstep(water, 1.0, v)) * (0.8 + 0.3*noise(u*6.0, v*90.0, 5))",
+   "blend": "normal"
+  },
+  {
+   "id": "ripple_dark",
+   "type": "field",
+   "field": "ripple_dark",
+   "colors": [
+    [
+     0.42,
+     "#2c4d6b"
+    ],
+    [
+     0.72,
+     "#6d8ba4"
+    ]
+   ],
+   "alpha": "smoothstep(0.55, 0.72, ripple_dark) * smoothstep(water + 0.004, water + 0.03, v) * (1.0 - 0.35*smoothstep(0.88, 1.0, v)) * 0.26",
+   "blend": "normal"
+  },
+  {
+   "id": "ripple_light",
+   "type": "field",
+   "field": "ripple",
+   "colors": [
+    [
+     0.45,
+     "#7ea0b9"
+    ],
+    [
+     0.78,
+     "#d7e8f2"
+    ]
+   ],
+   "alpha": "smoothstep(0.56, 0.74, ripple) * smoothstep(water + 0.006, water + 0.035, v) * (1.0 - 0.5*smoothstep(0.82, 1.0, v)) * (0.55 + 0.45*noise(u*17.0, v*70.0, 3)) * 0.30",
+   "blend": "screen"
+  },
+  {
+   "id": "sun_glitter",
+   "type": "field",
+   "field": "glint",
+   "colors": [
+    [
+     0.0,
+     "#ffd18f"
+    ],
+    [
+     1.0,
+     "#fff6d8"
+    ]
+   ],
+   "alpha": "glint * 0.88",
+   "blend": "screen"
+  },
+  {
+   "id": "mist_farshore",
+   "type": "field",
+   "field": "mist_shore",
+   "colors": [
+    [
+     0.25,
+     "#bcd3e2"
+    ],
+    [
+     0.8,
+     "#f4f8fa"
+    ]
+   ],
+   "alpha": "exp(-((v - 0.536)/0.014)**2) * (0.18 + 0.40*mist_shore)",
+   "blend": "screen"
+  },
+  {
+   "id": "bank_left_rock",
+   "type": "field",
+   "field": "bank_val_l",
+   "colors": [
+    [
+     0.0,
+     "#141e29"
+    ],
+    [
+     0.25,
+     "#283645"
+    ],
+    [
+     0.5,
+     "#445565"
+    ],
+    [
+     0.7,
+     "#637382"
+    ],
+    [
+     0.88,
+     "#8b96a1"
+    ],
+    [
+     1.0,
+     "#c9b9a1"
+    ]
+   ],
+   "alpha": "mask_l",
+   "blend": "normal"
+  },
+  {
+   "id": "bank_left_snow",
+   "type": "field",
+   "field": "bsnow_val_l",
+   "colors": [
+    [
+     0.0,
+     "#7e9cb9"
+    ],
+    [
+     0.35,
+     "#aac5da"
+    ],
+    [
+     0.65,
+     "#d6e6f0"
+    ],
+    [
+     0.88,
+     "#f3f8fb"
+    ],
+    [
+     1.0,
+     "#fffaef"
+    ]
+   ],
+   "alpha": "bsnow_mask_l * 0.97",
+   "blend": "normal"
+  },
+  {
+   "id": "boulder_left",
+   "type": "field",
+   "field": "boulder_l_val",
+   "colors": [
+    [
+     0.0,
+     "#141e29"
+    ],
+    [
+     0.25,
+     "#283645"
+    ],
+    [
+     0.5,
+     "#445565"
+    ],
+    [
+     0.7,
+     "#637382"
+    ],
+    [
+     0.88,
+     "#8b96a1"
+    ],
+    [
+     1.0,
+     "#c9b9a1"
+    ]
+   ],
+   "alpha": "boulder_l_mask",
+   "blend": "normal"
+  },
+  {
+   "id": "boulder_left_snow",
+   "type": "field",
+   "field": "0.55 + 0.28*noise(x*0.09, y*0.30, 5) + 0.20*np.clip((y-446)/70.0, 0.0, 1.0)",
+   "colors": [
+    [
+     0.0,
+     "#86a4bf"
+    ],
+    [
+     0.35,
+     "#b3cbdd"
+    ],
+    [
+     0.65,
+     "#dbe9f2"
+    ],
+    [
+     0.88,
+     "#f4f8fb"
+    ],
+    [
+     1.0,
+     "#fffaf0"
+    ]
+   ],
+   "alpha": "boulder_l_cap_mask * 0.97",
+   "blend": "normal"
+  },
+  {
+   "id": "bank_right_rock",
+   "type": "field",
+   "field": "bank_val_r",
+   "colors": [
+    [
+     0.0,
+     "#141e29"
+    ],
+    [
+     0.25,
+     "#283645"
+    ],
+    [
+     0.5,
+     "#445565"
+    ],
+    [
+     0.7,
+     "#637382"
+    ],
+    [
+     0.88,
+     "#8b96a1"
+    ],
+    [
+     1.0,
+     "#c9b9a1"
+    ]
+   ],
+   "alpha": "mask_r",
+   "blend": "normal"
+  },
+  {
+   "id": "bank_right_snow",
+   "type": "field",
+   "field": "bsnow_val_r",
+   "colors": [
+    [
+     0.0,
+     "#7e9cb9"
+    ],
+    [
+     0.35,
+     "#aac5da"
+    ],
+    [
+     0.65,
+     "#d6e6f0"
+    ],
+    [
+     0.88,
+     "#f3f8fb"
+    ],
+    [
+     1.0,
+     "#fffaef"
+    ]
+   ],
+   "alpha": "bsnow_mask_r * 0.97",
+   "blend": "normal"
+  },
+  {
+   "id": "boulder_right",
+   "type": "field",
+   "field": "boulder_r_val",
+   "colors": [
+    [
+     0.0,
+     "#141e29"
+    ],
+    [
+     0.25,
+     "#283645"
+    ],
+    [
+     0.5,
+     "#445565"
+    ],
+    [
+     0.7,
+     "#637382"
+    ],
+    [
+     0.88,
+     "#8b96a1"
+    ],
+    [
+     1.0,
+     "#c9b9a1"
+    ]
+   ],
+   "alpha": "boulder_r_mask",
+   "blend": "normal"
+  },
+  {
+   "id": "boulder_right_snow",
+   "type": "field",
+   "field": "0.55 + 0.28*noise(x*0.09 + 1.0, y*0.30, 6) + 0.20*np.clip((y-478)/62.0, 0.0, 1.0)",
+   "colors": [
+    [
+     0.0,
+     "#86a4bf"
+    ],
+    [
+     0.35,
+     "#b3cbdd"
+    ],
+    [
+     0.65,
+     "#dbe9f2"
+    ],
+    [
+     0.88,
+     "#f4f8fb"
+    ],
+    [
+     1.0,
+     "#fffaf0"
+    ]
+   ],
+   "alpha": "boulder_r_cap_mask * 0.97",
+   "blend": "normal"
+  },
+  {
+   "id": "ice_floe_0",
+   "type": "field",
+   "field": "np.clip((1.0 - np.sqrt(((x-438)/42)**2 + ((y-512)/4.0)**2) + 0.55*(noise(x*0.10, y*0.55, 31)-0.5) + 0.35*(noise(x*0.31, y*1.3, 47)-0.5)), 0.0, 1.0)",
+   "colors": [
+    [
+     0.0,
+     "#8aa6bd"
+    ],
+    [
+     1.0,
+     "#e8f3fa"
+    ]
+   ],
+   "alpha": "smoothstep(0.06, 0.45, (1.0 - np.sqrt(((x-438)/42)**2 + ((y-512)/4.0)**2) + 0.55*(noise(x*0.10, y*0.55, 31)-0.5) + 0.35*(noise(x*0.31, y*1.3, 47)-0.5))) * 0.55",
+   "blend": "screen"
+  },
+  {
+   "id": "ice_floe_1",
+   "type": "field",
+   "field": "np.clip((1.0 - np.sqrt(((x-545)/26)**2 + ((y-527)/2.8)**2) + 0.55*(noise(x*0.10, y*0.55, 38)-0.5) + 0.35*(noise(x*0.31, y*1.3, 52)-0.5)), 0.0, 1.0)",
+   "colors": [
+    [
+     0.0,
+     "#8aa6bd"
+    ],
+    [
+     1.0,
+     "#e8f3fa"
+    ]
+   ],
+   "alpha": "smoothstep(0.06, 0.45, (1.0 - np.sqrt(((x-545)/26)**2 + ((y-527)/2.8)**2) + 0.55*(noise(x*0.10, y*0.55, 38)-0.5) + 0.35*(noise(x*0.31, y*1.3, 52)-0.5))) * 0.42",
+   "blend": "screen"
+  },
+  {
+   "id": "ice_floe_2",
+   "type": "field",
+   "field": "np.clip((1.0 - np.sqrt(((x-690)/42)**2 + ((y-515)/3.6)**2) + 0.55*(noise(x*0.10, y*0.55, 45)-0.5) + 0.35*(noise(x*0.31, y*1.3, 57)-0.5)), 0.0, 1.0)",
+   "colors": [
+    [
+     0.0,
+     "#8aa6bd"
+    ],
+    [
+     1.0,
+     "#e8f3fa"
+    ]
+   ],
+   "alpha": "smoothstep(0.06, 0.45, (1.0 - np.sqrt(((x-690)/42)**2 + ((y-515)/3.6)**2) + 0.55*(noise(x*0.10, y*0.55, 45)-0.5) + 0.35*(noise(x*0.31, y*1.3, 57)-0.5))) * 0.45",
+   "blend": "screen"
+  },
+  {
+   "id": "ice_floe_3",
+   "type": "field",
+   "field": "np.clip((1.0 - np.sqrt(((x-612)/20)**2 + ((y-500)/2.2)**2) + 0.55*(noise(x*0.10, y*0.55, 52)-0.5) + 0.35*(noise(x*0.31, y*1.3, 62)-0.5)), 0.0, 1.0)",
+   "colors": [
+    [
+     0.0,
+     "#8aa6bd"
+    ],
+    [
+     1.0,
+     "#e8f3fa"
+    ]
+   ],
+   "alpha": "smoothstep(0.06, 0.45, (1.0 - np.sqrt(((x-612)/20)**2 + ((y-500)/2.2)**2) + 0.55*(noise(x*0.10, y*0.55, 52)-0.5) + 0.35*(noise(x*0.31, y*1.3, 62)-0.5))) * 0.35",
+   "blend": "screen"
+  },
+  {
+   "id": "bird_0",
+   "type": "sdf",
+   "sdf": "min(sd_segment(x, y, 444.0, 130.0, 452.0, 134.0), sd_segment(x, y, 452.0, 134.0, 461.0, 129.0)) - 1.00",
+   "fill": "#22313f",
+   "opacity": 0.72,
+   "blend": "normal"
+  },
+  {
+   "id": "bird_1",
+   "type": "sdf",
+   "sdf": "min(sd_segment(x, y, 479.6, 116.4, 486.0, 119.6), sd_segment(x, y, 486.0, 119.6, 493.2, 115.6)) - 0.80",
+   "fill": "#22313f",
+   "opacity": 0.72,
+   "blend": "normal"
+  },
+  {
+   "id": "bird_2",
+   "type": "sdf",
+   "sdf": "min(sd_segment(x, y, 510.4, 140.6, 516.0, 143.4), sd_segment(x, y, 516.0, 143.4, 522.3, 139.9)) - 0.70",
+   "fill": "#22313f",
+   "opacity": 0.72,
+   "blend": "normal"
+  }
+ ],
+ "post": [
+  {
+   "type": "bloom",
+   "strength": 0.12,
+   "threshold": 0.82,
+   "radius": 12
+  },
+  {
+   "type": "saturation",
+   "amount": 1.08
+  },
+  {
+   "type": "contrast",
+   "amount": 1.03
+  },
+  {
+   "type": "vignette",
+   "strength": 0.22,
+   "power": 1.9
+  },
+  {
+   "type": "grain",
+   "amount": 0.006,
+   "mono": true
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+# Local accounts, environment, machine configuration
+.env
+.env.*
+*.key
+*.pem
+*.p12
+.dsh/
+*.local
+*.local.*
+credentials*.json
+secrets*.json
+
+# Tools and dependencies
+.DS_Store
+._*
+.idea/
+.vscode/
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+coverage/
+*.log
+*.bak
+*.tmp
+*.zip
+*.blend*
+dist/
+build/
+
+# Personal prompts, exports, model caches and scratch files
+state*.json
+plugin-data/
+archive/
+backups/
+output/
+genesis-qa-*/
+genesis-gallery-*/
+project-genesis/experiments/phase8/
+project-genesis/data/blender_figure_cache/
+project-genesis/experiments/round58/report/
+project-genesis/experiments/round58/renders/raw/
+project-genesis/experiments/round58/renders/final/*
+!project-genesis/experiments/round58/renders/final/r58_main_1600x900.png

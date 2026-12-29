@@ -1,0 +1,505 @@
+{
+  "gvl": "1.0",
+  "name": "phase4-02-glass-water-windowlight",
+  "description": "A clear glass of water on a walnut table in window light: tapered tumbler mask built from SDF/field distances, water surface ellipse, window reflections, thick base, bubbles, window-pane light gobo, cast shadow and a bright caustic network on the wood.",
+  "style": "still life, warm interior window light, transparent glass, wood, caustics",
+  "seed": 20261221,
+  "dither": 0.8,
+  "canvas": {
+    "width": 960,
+    "height": 540,
+    "supersample": 2,
+    "background": "#0a0d0c"
+  },
+  "vars": {
+    "gx": "x - 470.0",
+    "ws": "clip((438.0 - y) / 316.0, 0.0, 1.0)",
+    "hwG": "90.0 + 26.0 * ws",
+    "sideG": "abs(gx) - hwG",
+    "et": "sqrt((gx / 116.0) ** 2 + ((y - 122.0) / 23.0) ** 2)",
+    "eb": "sqrt((gx / 90.0) ** 2 + ((y - 438.0) / 14.0) ** 2)",
+    "ew": "sqrt((gx / 107.1) ** 2 + ((y - 230.0) / 18.7) ** 2)",
+    "glass_d": "min(min(max(max(sideG, y - 438.0), 122.0 - y), (et - 1.0) * 23.0), (eb - 1.0) * 14.0)",
+    "glass_m": "clip(0.5 - glass_d / 1.2, 0.0, 1.0)",
+    "water_d": "min(max(glass_d, 230.0 - y), (ew - 1.0) * 18.7)",
+    "water_m": "clip(0.5 - water_d / 1.2, 0.0, 1.0)",
+    "etd": "(et - 1.0) * et / (sqrt((gx / 13456.0) ** 2 + ((y - 122.0) / 529.0) ** 2) + 1e-9)",
+    "ebd": "(eb - 1.0) * eb / (sqrt((gx / 8100.0) ** 2 + ((y - 438.0) / 196.0) ** 2) + 1e-9)",
+    "ewd": "(ew - 1.0) * ew / (sqrt((gx / 11470.0) ** 2 + ((y - 230.0) / 349.7) ** 2) + 1e-9)",
+    "ca18": "cos(0.18)",
+    "sa18": "sin(0.18)",
+    "plx": "(x - 540.0) * ca18 + (y - 420.0) * sa18",
+    "ply": "-(x - 540.0) * sa18 + (y - 420.0) * ca18",
+    "lpane": "clip(0.5 - (abs(plx) - 300.0) / 26.0, 0.0, 1.0) * clip(0.5 - (abs(ply) - 118.0) / 26.0, 0.0, 1.0) * clip((abs(plx - 203.0) - 5.5) / 4.5, 0.0, 1.0) * clip((abs(ply + 58.0) - 5.5) / 4.5, 0.0, 1.0)",
+    "shd": "sqrt(((x - 590.0) * 0.98 + (y - 450.0) * 0.20) ** 2 / 150.0 ** 2 + (-(x - 590.0) * 0.20 + (y - 450.0) * 0.98) ** 2 / 36.0 ** 2)",
+    "clx": "(x - 650.0) * 0.98 + (y - 452.0) * 0.20",
+    "cly": "-(x - 650.0) * 0.20 + (y - 452.0) * 0.98",
+    "caustic": "0.95 * exp(-((hypot((clx + 22.0) / 68.0, (cly + 2.0) / 21.0) - 0.82) / 0.24) ** 2) * (0.55 + 0.45 * cos(arctan2(cly + 2.0, clx + 22.0) * 2.0 + 0.5)) + 0.80 * exp(-((hypot((clx - 46.0) / 82.0, (cly - 3.0) / 25.0) - 0.74) / 0.26) ** 2) * (0.50 + 0.50 * cos(arctan2(cly - 3.0, clx - 46.0) * 2.0 - 0.4)) + 0.24 * exp(-((clx / 60.0) ** 2 + (cly / 17.0) ** 2) ** 2) + 0.34 * exp(-((hypot(clx / 105.0, cly / 30.0) - 0.58) / 0.24) ** 2) * (0.35 + 0.65 * max(0.0, sin(clx * 0.11 + 1.7 * sin(cly * 0.16) + 0.3)) ** 2) + 0.30 * exp(-(((x - 612.0) / 9.0) ** 2 + ((y - 478.0) / 3.0) ** 2)) + 0.24 * exp(-(((x - 752.0) / 7.0) ** 2 + ((y - 438.0) / 3.0) ** 2))",
+    "al": "(x - 152.0) * 0.86 + (y - 130.0) * 0.51",
+    "pe": "-(x - 152.0) * 0.51 + (y - 130.0) * 0.86",
+    "fol": "fbm((x - 100.0) * 0.018 + 2.0, (y - 20.0) * 0.022 + 4.0, 4, 2.0, 0.55, 9)",
+    "sy1": "y - 352.0 - (x - 480.0) * 0.012",
+    "sy2": "y - 432.0 - (x - 480.0) * 0.016",
+    "sy3": "y - 516.0 - (x - 480.0) * 0.020",
+    "bub": "exp(-((hypot(x - 418, y - 332) - 3.2) / 0.75) ** 2) + exp(-((hypot(x - 505, y - 292) - 2.2) / 0.75) ** 2) + exp(-((hypot(x - 492, y - 356) - 4.0) / 0.75) ** 2) + exp(-((hypot(x - 540, y - 398) - 2.6) / 0.75) ** 2) + exp(-((hypot(x - 430, y - 392) - 2.0) / 0.75) ** 2) + exp(-((hypot(x - 524, y - 330) - 1.8) / 0.75) ** 2) + exp(-((hypot(x - 452, y - 300) - 1.6) / 0.75) ** 2) + exp(-((hypot(x - 476, y - 382) - 2.6) / 0.75) ** 2) + exp(-((hypot(x - 552, y - 306) - 1.8) / 0.75) ** 2) + exp(-((hypot(x - 399, y - 350) - 1.5) / 0.75) ** 2)"
+  },
+  "layers": [
+    {
+      "id": "wall",
+      "type": "gradient",
+      "direction": "vertical",
+      "stops": [
+        [
+          0.0,
+          "#0a0d0c"
+        ],
+        [
+          0.3,
+          "#161812"
+        ],
+        [
+          0.5,
+          "#24211a"
+        ],
+        [
+          0.58,
+          "#1a1510"
+        ],
+        [
+          1.0,
+          "#0f0c09"
+        ]
+      ]
+    },
+    {
+      "id": "wall_mottle",
+      "type": "field",
+      "field": "0.0",
+      "color": "#9c8a6c",
+      "alpha": "0.12 * max(0.0, fbm(x * 0.012 + 1.0, y * 0.016, 4, 2.0, 0.5, 8) - 0.38)",
+      "blend": "screen"
+    },
+    {
+      "id": "window_glow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffd9a2",
+      "alpha": "0.50 * exp(-(((x - 152.0) / 240.0) ** 2 + ((y - 130.0) / 180.0) ** 2))",
+      "blend": "screen"
+    },
+    {
+      "id": "light_shaft",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffe2b4",
+      "alpha": "(0.15 * exp(-(pe / 95.0) ** 2) + 0.06 * exp(-((pe + 55.0) / 28.0) ** 2)) * smoothstep(20.0, 140.0, al) * (1.0 - smoothstep(260.0, 460.0, al))",
+      "blend": "screen"
+    },
+    {
+      "id": "window_outer",
+      "type": "sdf",
+      "sdf": "sd_roundbox(x, y, 156.0, 135.0, 110.0, 119.0, 5.0)",
+      "fill": "#2a1e14",
+      "aa": 1.2
+    },
+    {
+      "id": "window_panes",
+      "type": "field",
+      "field": "(y - 26.0) / 218.0",
+      "colors": [
+        [
+          0.0,
+          "#fff9e8"
+        ],
+        [
+          0.45,
+          "#ffeec4"
+        ],
+        [
+          0.78,
+          "#ffd48e"
+        ],
+        [
+          1.0,
+          "#f0b668"
+        ]
+      ],
+      "alpha": "clip(0.5 - sd_roundbox(x, y, 156.0, 135.0, 99.5, 108.5, 3.0) / 1.3, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 5.5, 108.5) / 1.0, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 99.5, 5.5) / 1.0, 0.0, 1.0)"
+    },
+    {
+      "id": "window_foliage",
+      "type": "field",
+      "field": "fol",
+      "colors": [
+        [
+          0.4,
+          "#c7c08d"
+        ],
+        [
+          0.55,
+          "#8e9a66"
+        ],
+        [
+          0.75,
+          "#556840"
+        ]
+      ],
+      "alpha": "(clip(0.5 - sd_roundbox(x, y, 156.0, 135.0, 99.5, 108.5, 3.0) / 1.3, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 5.5, 108.5) / 1.0, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 99.5, 5.5) / 1.0, 0.0, 1.0)) * smoothstep(0.42, 0.68, fol) * smoothstep(110.0, 240.0, y) * 0.55"
+    },
+    {
+      "id": "window_frame",
+      "type": "field",
+      "field": "(y - 16.0) / 240.0",
+      "colors": [
+        [
+          0.0,
+          "#3a2a1b"
+        ],
+        [
+          0.5,
+          "#2a1e14"
+        ],
+        [
+          1.0,
+          "#1a120b"
+        ]
+      ],
+      "alpha": "clip(0.5 - sd_roundbox(x, y, 156.0, 135.0, 110.0, 119.0, 5.0) / 1.2, 0.0, 1.0) * (1.0 - (clip(0.5 - sd_roundbox(x, y, 156.0, 135.0, 99.5, 108.5, 3.0) / 1.3, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 5.5, 108.5) / 1.0, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 99.5, 5.5) / 1.0, 0.0, 1.0)))"
+    },
+    {
+      "id": "window_inner_leaf",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffe9b6",
+      "alpha": "(clip(0.5 - sd_roundbox(x, y, 156.0, 135.0, 99.5, 108.5, 3.0) / 1.3, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 5.5, 108.5) / 1.0, 0.0, 1.0) * clip(0.5 + sd_box(x, y, 156.0, 135.0, 99.5, 5.5) / 1.0, 0.0, 1.0)) * 0.20 * (1.0 - smoothstep(0.0, 60.0, y - 26.0))",
+      "blend": "screen"
+    },
+    {
+      "id": "window_sill",
+      "type": "field",
+      "field": "(y - 249.0) / 16.0",
+      "colors": [
+        [
+          0.0,
+          "#a27a50"
+        ],
+        [
+          0.3,
+          "#6a4a2e"
+        ],
+        [
+          1.0,
+          "#2e1f14"
+        ]
+      ],
+      "alpha": "clip(0.5 - sd_roundbox(x, y, 156.0, 256.0, 124.0, 7.0, 2.0) / 1.2, 0.0, 1.0)"
+    },
+    {
+      "id": "window_sill_light",
+      "type": "sdf",
+      "sdf": "sd_box(x, y, 156.0, 249.4, 121.0, 1.1)",
+      "fill": "#e2b886",
+      "opacity": 0.55,
+      "aa": 1.0
+    },
+    {
+      "id": "table_wood",
+      "type": "field",
+      "field": "0.42 + 0.26 * (fbm(x * 0.0045 + 1.7, y * 0.050 + 3.3, 5, 2.0, 0.55, 17) - 0.5) + 0.11 * sin(y * 0.085 + 5.5 * fbm(x * 0.0045, y * 0.018, 3, 2.0, 0.5, 23) + x * 0.002) + 0.05 * (fbm(x * 0.06, y * 0.55, 2, 2.0, 0.5, 3) - 0.5) + 0.06 * (1.0 - (y - 300.0) / 240.0) - 0.30 * exp(-(sy1 / 1.9) ** 2) - 0.30 * exp(-(sy2 / 2.3) ** 2) - 0.22 * exp(-(sy3 / 2.8) ** 2) - 0.22 * exp(-((y - 300.0) / 3.0) ** 2)",
+      "colors": [
+        [
+          0.0,
+          "#140b06"
+        ],
+        [
+          0.22,
+          "#3a2012"
+        ],
+        [
+          0.42,
+          "#5f3a20"
+        ],
+        [
+          0.58,
+          "#85502c"
+        ],
+        [
+          0.74,
+          "#b07a48"
+        ],
+        [
+          0.88,
+          "#dcb078"
+        ],
+        [
+          1.0,
+          "#f2d3a2"
+        ]
+      ],
+      "alpha": "clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)"
+    },
+    {
+      "id": "table_dim",
+      "type": "field",
+      "field": "0.0",
+      "color": "#06070a",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * 0.20"
+    },
+    {
+      "id": "table_light",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffe8c0",
+      "alpha": "lpane * (clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * 0.55 * (0.92 + 0.20 * (fbm(x * 0.0045 + 1.7, y * 0.050 + 3.3, 4, 2.0, 0.55, 17) - 0.5))",
+      "blend": "screen"
+    },
+    {
+      "id": "table_light_soft",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffd9a3",
+      "alpha": "0.12 * (clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * exp(-(((x - 520.0) / 390.0) ** 2 + ((y - 440.0) / 130.0) ** 2))",
+      "blend": "screen"
+    },
+    {
+      "id": "glass_shadow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#05060a",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * 0.44 * (1.0 - smoothstep(0.55, 1.05, shd))"
+    },
+    {
+      "id": "contact_shadow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#000000",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * (0.42 * exp(-(((x - 470.0) / 92.0) ** 2 + ((y - 443.0) / 11.0) ** 2)) + 0.30 * exp(-(((x - 470.0) / 88.0) ** 2 + ((y - 451.0) / 3.5) ** 2)))"
+    },
+    {
+      "id": "caustic_halo",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffd18a",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * 0.30 * exp(-(((x - 650.0) / 115.0) ** 2 + ((y - 452.0) / 33.0) ** 2))",
+      "blend": "screen"
+    },
+    {
+      "id": "caustic_main",
+      "type": "field",
+      "field": "0.0",
+      "color": "#fff0c4",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * clip(caustic, 0.0, 1.0) * 0.80",
+      "blend": "screen"
+    },
+    {
+      "id": "caustic_hot",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffffff",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * clip(caustic - 0.55, 0.0, 1.0) * 1.0",
+      "blend": "screen"
+    },
+    {
+      "id": "base_reflection",
+      "type": "field",
+      "field": "0.0",
+      "color": "#dbeef0",
+      "alpha": "(clip(0.5 + (y - 298.0) / 1.6, 0.0, 1.0)) * 0.10 * exp(-(gx / 85.0) ** 2) * smoothstep(446.0, 455.0, y) * (1.0 - smoothstep(455.0, 492.0, y))",
+      "blend": "screen"
+    },
+    {
+      "id": "glass_tint",
+      "type": "field",
+      "field": "(y - 100.0) / 350.0",
+      "colors": [
+        [
+          0.0,
+          "#bdd6db"
+        ],
+        [
+          0.55,
+          "#a5c7c8"
+        ],
+        [
+          1.0,
+          "#7fa5a0"
+        ]
+      ],
+      "alpha": "glass_m * 0.13"
+    },
+    {
+      "id": "glass_inner_glow",
+      "type": "field",
+      "field": "0.0",
+      "color": "#e9f5f5",
+      "alpha": "glass_m * 0.10 * exp(-((gx + 46.0) / 45.0) ** 2)",
+      "blend": "screen"
+    },
+    {
+      "id": "water_fill",
+      "type": "field",
+      "field": "(y - 211.0) / 230.0",
+      "colors": [
+        [
+          0.0,
+          "#9fc7cf"
+        ],
+        [
+          0.4,
+          "#86b3bc"
+        ],
+        [
+          0.75,
+          "#5d8f98"
+        ],
+        [
+          1.0,
+          "#3c6c75"
+        ]
+      ],
+      "alpha": "water_m * 0.16"
+    },
+    {
+      "id": "water_waves",
+      "type": "field",
+      "field": "0.0",
+      "color": "#e2f4f5",
+      "alpha": "water_m * 0.14 * (0.5 + 0.5 * sin(gx * 0.085 + 2.8 * sin(y * 0.035 + 0.6) + 1.2)) ** 3",
+      "blend": "screen"
+    },
+    {
+      "id": "water_surface_fill",
+      "type": "field",
+      "field": "(y - 230.0) / 19.0",
+      "colors": [
+        [
+          0.0,
+          "#d7eef2"
+        ],
+        [
+          0.45,
+          "#b9dce3"
+        ],
+        [
+          1.0,
+          "#7daab4"
+        ]
+      ],
+      "alpha": "clip(0.5 - (ew - 1.0) * 18.7 / 1.4, 0.0, 1.0) * 0.32"
+    },
+    {
+      "id": "water_surface_rim",
+      "type": "field",
+      "field": "0.0",
+      "color": "#f0fbfc",
+      "alpha": "exp(-(ewd / 1.7) ** 2) * mix(0.28, 0.80, smoothstep(224.0, 240.0, y))",
+      "blend": "screen"
+    },
+    {
+      "id": "water_surface_spot",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffffff",
+      "alpha": "0.35 * exp(-(((x - 398.0) / 30.0) ** 2 + ((y - 226.0) / 5.0) ** 2)) * water_m",
+      "blend": "screen"
+    },
+    {
+      "id": "bubbles",
+      "type": "field",
+      "field": "0.0",
+      "color": "#f2fbfb",
+      "alpha": "bub * water_m * 0.70",
+      "blend": "screen"
+    },
+    {
+      "id": "window_reflection_soft",
+      "type": "field",
+      "field": "0.0",
+      "color": "#e4f1f5",
+      "alpha": "glass_m * 0.08 * exp(-((gx + 64.0) / 24.0) ** 2) * smoothstep(130.0, 170.0, y) * (1.0 - smoothstep(380.0, 430.0, y))",
+      "blend": "screen"
+    },
+    {
+      "id": "window_reflection",
+      "type": "field",
+      "field": "0.0",
+      "color": "#f2fafc",
+      "alpha": "clip(0.5 - sd_roundbox(gx, y, -64.0, 270.0, 13.0, 122.0, 5.0) / 5.0, 0.0, 1.0) * clip((abs(gx + 64.0) - 2.2) / 3.0, 0.0, 1.0) * clip((abs(y - 262.0) - 2.0) / 3.0, 0.0, 1.0) * glass_m * 0.26 * (0.60 + 0.40 * (1.0 - smoothstep(180.0, 400.0, y)))",
+      "blend": "screen"
+    },
+    {
+      "id": "right_reflection_band",
+      "type": "field",
+      "field": "0.0",
+      "color": "#dceef1",
+      "alpha": "glass_m * 0.08 * exp(-((gx - 62.0) / 16.0) ** 2) * smoothstep(135.0, 160.0, y) * (1.0 - smoothstep(410.0, 435.0, y))",
+      "blend": "screen"
+    },
+    {
+      "id": "right_reflection_line",
+      "type": "field",
+      "field": "0.0",
+      "color": "#eff9fb",
+      "alpha": "glass_m * 0.30 * exp(-((gx - 70.0) / 2.6) ** 2) * smoothstep(135.0, 160.0, y) * (1.0 - smoothstep(410.0, 435.0, y))",
+      "blend": "screen"
+    },
+    {
+      "id": "side_highlights",
+      "type": "field",
+      "field": "0.0",
+      "color": "#eff9fc",
+      "alpha": "(exp(-((sideG + 1.0) / 1.5) ** 2) * (0.30 + 0.35 * clip(-gx / 116.0, 0.0, 1.0)) + 0.16 * exp(-((sideG + 12.0) / 9.0) ** 2) * clip(-gx / 80.0, 0.0, 1.0)) * smoothstep(120.0, 135.0, y) * (1.0 - smoothstep(432.0, 440.0, y))",
+      "blend": "screen"
+    },
+    {
+      "id": "top_rim",
+      "type": "field",
+      "field": "0.0",
+      "color": "#f2fafc",
+      "alpha": "(exp(-(etd / 1.55) ** 2) * (0.30 + 0.45 * smoothstep(118.0, 135.0, y)) + 0.35 * exp(-(((et - 0.958) * 23.0) / 1.4) ** 2)) * (0.60 + 0.40 * max(0.0, cos(arctan2(y - 122.0, gx) + 2.2)))",
+      "blend": "screen"
+    },
+    {
+      "id": "bottom_rim",
+      "type": "field",
+      "field": "0.0",
+      "color": "#eef8fa",
+      "alpha": "exp(-(ebd / 1.6) ** 2) * (0.25 + 0.30 * smoothstep(435.0, 449.0, y)) + 0.30 * exp(-(((eb - 0.86) * 14.0) / 1.7) ** 2) * smoothstep(432.0, 448.0, y)",
+      "blend": "screen"
+    },
+    {
+      "id": "sparkle",
+      "type": "field",
+      "field": "0.0",
+      "color": "#ffffff",
+      "alpha": "0.65 * (exp(-(hypot((x - 390.0) / 18.0, (y - 102.0) / 2.6) ** 2)) + exp(-(hypot((x - 390.0) / 2.2, (y - 102.0) / 12.0) ** 2)) + 0.6 * exp(-(hypot(x - 390.0, y - 102.0) / 6.0) ** 2))",
+      "blend": "screen"
+    }
+  ],
+  "post": [
+    {
+      "type": "bloom",
+      "strength": 0.16,
+      "threshold": 0.8,
+      "radius": 14
+    },
+    {
+      "type": "saturation",
+      "amount": 1.06
+    },
+    {
+      "type": "contrast",
+      "amount": 1.03
+    },
+    {
+      "type": "vignette",
+      "strength": 0.26,
+      "power": 1.7
+    },
+    {
+      "type": "grain",
+      "amount": 0.006,
+      "mono": true
+    }
+  ]
+}

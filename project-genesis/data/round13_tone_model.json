@@ -1,0 +1,72 @@
+{
+  "target": "real reference full-res luminance p98-p2",
+  "features": [
+    "log? no: 64px luminance mean",
+    "std",
+    "p90-p10",
+    "mean|grad x|",
+    "mean|grad y|",
+    "HSV saturation mean"
+  ],
+  "train_n": 36,
+  "val_n": 12,
+  "sealed_n": 12,
+  "ridge_lambda": 1,
+  "cv_val_mae": [
+    [
+      0.049972053350932445,
+      0.1
+    ],
+    [
+      0.041503281946215546,
+      1
+    ],
+    [
+      0.04918647537563694,
+      3
+    ],
+    [
+      0.12682865527618828,
+      10
+    ],
+    [
+      0.2754778359508359,
+      30
+    ]
+  ],
+  "weights_standardized": [
+    0.005992,
+    0.118885,
+    -0.036387,
+    0.027276,
+    0.022504,
+    0.004946,
+    0.57494
+  ],
+  "feature_mean": [
+    0.445406,
+    0.146172,
+    0.357407,
+    0.034515,
+    0.038684,
+    0.296477
+  ],
+  "feature_sd": [
+    0.179979,
+    0.050004,
+    0.141067,
+    0.018832,
+    0.018262,
+    0.130038
+  ],
+  "val_mae": 0.0415,
+  "sealed_mae_after_freeze": 0.05838,
+  "baselines": {
+    "constant_train_mean": 0.59091,
+    "val_const_mae": 0.10769,
+    "sealed_const_mae": 0.16638,
+    "val_coarse_range_mae": 0.04948,
+    "sealed_coarse_range_mae": 0.09356
+  },
+  "protocol": "train=practice, val=validation (ridge λ only), sealed only after freeze; no sealed tuning"
+}

@@ -1,0 +1,135 @@
+{
+  "gvl": "1.0",
+  "name": "gvl-sunset-sail",
+  "description": "A 2D procedural sunset sea with an SDF sailboat; authored for Phase 2.",
+  "seed": 20261221,
+  "dither": 0.6,
+  "canvas": {"width": 960, "height": 540, "supersample": 2, "background": "#050614"},
+  "palette": {
+    "ink": "#080817", "cream": "#fff2cc", "sail": "#f5d8aa", "hull": "#3a1e1d",
+    "gold": "#ffc56f", "sea0": "#070b1b"
+  },
+  "vars": {
+    "horizon": 0.565,
+    "sun_u": 0.69,
+    "sun_v": 0.535,
+    "sun_glow_d": "sqrt(((u - sun_u) * aspect) ** 2 + (v - sun_v) ** 2) / 0.62",
+    "sun_disc_d": "sqrt(((u - sun_u) * aspect) ** 2 + (v - sun_v) ** 2) / 0.062",
+    "cloud": "fbm(u * 2.6 + 3.1, v * 4.7 + 1.2, 5, 2.0, 0.5, 41)",
+    "wave": "0.5 + 0.5 * sin((v - horizon) * 230.0 + sin(u * 19.0) * 1.8 + fbm(u * 3.2, v * 12.0, 3, 2.0, 0.5, 22) * 2.4)",
+    "glint": "exp(-((u - sun_u) / 0.085) ** 2) * smoothstep(horizon + 0.01, horizon + 0.08, v) * (1.0 - smoothstep(0.86, 1.0, v)) * (0.25 + 0.75 * np.maximum(0.0, sin((v - horizon) * 260.0 + sin(u * 28.0) * 1.4)) ** 2)",
+    "horizon_glow": "exp(-((v - horizon) / 0.004) ** 2)"
+  },
+  "layers": [
+    {
+      "id": "sky", "type": "gradient", "direction": "vertical",
+      "stops": [[0.0, "#050614"], [0.18, "#0c0b2d"], [0.34, "#261448"], [0.46, "#5b2369"], [0.53, "#a83e67"], [0.555, "#f07d57"], [0.565, "#ffb45f"], [0.585, "#ffd18a"], [0.62, "#ffc77a"]],
+      "blend": "normal"
+    },
+    {
+      "id": "stars", "type": "stars", "count": 105, "seed": 7,
+      "x_range": [0.0, 1.0], "y_range": [0.0, 0.35],
+      "radius": [0.35, 1.15], "brightness": [0.2, 0.85],
+      "color": "#ffe8d0", "blend": "screen", "opacity": 0.9
+    },
+    {
+      "id": "clouds", "type": "field", "field": "cloud",
+      "colors": [[0.40, "#281d45"], [0.56, "#7c4268"], [0.68, "#ffb480"], [0.80, "#ffdcb0"]],
+      "alpha": "smoothstep(0.50, 0.64, cloud) * smoothstep(0.08, 0.22, v) * (1 - smoothstep(0.43, 0.55, v)) * 0.70",
+      "blend": "normal", "opacity": 1.0
+    },
+    {
+      "id": "sun_glow", "type": "radial", "center": [0.69, 0.535], "radius": 0.62,
+      "stops": [[0.0, "#fff2c4"], [0.18, "#ffb25a"], [0.4, "#f7714d"], [0.75, "#c44663"], [1.0, "#c44663"]],
+      "alpha": "(1 - smoothstep(0.15, 1.0, sun_glow_d)) * 0.75", "blend": "screen"
+    },
+    {
+      "id": "sun_disc", "type": "radial", "center": [0.69, 0.535], "radius": 0.062,
+      "stops": [[0.0, "#fffbe8"], [0.62, "#ffe89a"], [0.9, "#ffc366"], [1.0, "#ff9d48"]],
+      "alpha": "1 - smoothstep(0.94, 1.02, sun_disc_d)", "blend": "normal"
+    },
+    {
+      "id": "island", "type": "sdf",
+      "sdf": "sd_polygon(x, y, [[0, 305.5], [58, 279], [100, 290], [158, 270], [214, 290], [290, 305.5]])",
+      "fill": "#171132", "alpha": 1.0, "opacity": 0.86, "blend": "normal"
+    },
+    {
+      "id": "sea", "type": "gradient", "direction": "vertical",
+      "stops": [[0.565, "#ffd48f"], [0.585, "#f19462"], [0.62, "#c35d63"], [0.70, "#633263"], [0.82, "#241d43"], [1.0, "#050816"]],
+      "alpha": "smoothstep(horizon - 0.002, horizon + 0.007, v)", "blend": "normal"
+    },
+    {
+      "id": "sea_waves", "type": "field", "field": "wave",
+      "colors": [[0.0, "#0f1430"], [0.5, "#2d355c"], [1.0, "#b56669"]],
+      "alpha": "((0.25 + 0.75 * smoothstep(0.55, 0.92, wave)) * smoothstep(horizon + 0.015, horizon + 0.08, v) * (1.0 - 0.35 * smoothstep(0.82, 1.0, v))) * 0.75",
+      "blend": "normal"
+    },
+    {
+      "id": "horizon_glow", "type": "field", "field": "horizon_glow",
+      "colors": [[0.0, "#ffb75a"], [1.0, "#fff2b0"]],
+      "alpha": "horizon_glow * 0.70", "blend": "add"
+    },
+    {
+      "id": "sun_glint", "type": "field", "field": "glint",
+      "colors": [[0.0, "#ffc56f"], [1.0, "#fff0b0"]],
+      "alpha": "glint * 0.85", "blend": "add"
+    },
+    {
+      "id": "boat_sail_reflection", "type": "sdf",
+      "sdf": "sd_triangle(x, 611.0 - y, 358, 172, 442, 292, 358, 292)",
+      "fill": "#f8d8ad", "opacity": 0.16, "blend": "normal"
+    },
+    {
+      "id": "boat_jib_reflection", "type": "sdf",
+      "sdf": "sd_triangle(x, 611.0 - y, 352, 193, 352, 292, 304, 292)",
+      "fill": "#f8d8ad", "opacity": 0.12, "blend": "normal"
+    },
+    {
+      "id": "boat_hull_reflection", "type": "sdf",
+      "sdf": "sd_polygon(x, 611.0 - y, [[315, 300], [437, 300], [420, 321], [331, 321]])",
+      "fill": "#3a1e1d", "opacity": 0.24, "blend": "normal"
+    },
+    {
+      "id": "boat_jib", "type": "sdf",
+      "sdf": "sd_triangle(x, y, 352, 193, 352, 292, 304, 292)",
+      "fill": "#efc58e", "opacity": 0.96, "blend": "normal"
+    },
+    {
+      "id": "boat_main_sail", "type": "sdf",
+      "sdf": "sd_triangle(x, y, 358, 172, 442, 292, 358, 292)",
+      "fill": "#f8d8ad", "opacity": 0.98, "blend": "normal"
+    },
+    {
+      "id": "boat_mast", "type": "sdf",
+      "sdf": "sd_segment(x, y, 358, 160, 358, 300) - 1.35",
+      "fill": "#3a211c", "blend": "normal"
+    },
+    {
+      "id": "boat_hull", "type": "sdf",
+      "sdf": "sd_polygon(x, y, [[315, 300], [437, 300], [420, 321], [331, 321]])",
+      "fill": "#3a1e1d", "blend": "normal"
+    },
+    {
+      "id": "boat_hull_light", "type": "sdf",
+      "sdf": "sd_segment(x, y, 318, 301.5, 434, 301.5) - 0.9",
+      "fill": "#ffad6e", "opacity": 0.9, "blend": "normal"
+    },
+    {
+      "id": "boat_flag", "type": "sdf",
+      "sdf": "sd_triangle(x, y, 358, 158, 383, 164, 358, 172)",
+      "fill": "#c1383f", "blend": "normal"
+    },
+    {
+      "id": "birds", "type": "sdf",
+      "sdf": "min(sd_segment(x, y, 243, 121, 254, 114), min(sd_segment(x, y, 254, 114, 267, 121), min(sd_segment(x, y, 307, 145, 316, 139), sd_segment(x, y, 316, 139, 328, 145)))) - 1.2",
+      "fill": "#2a1b3b", "opacity": 0.85, "blend": "normal"
+    }
+  ],
+  "post": [
+    {"type": "bloom", "strength": 0.16, "threshold": 0.80, "radius": 14},
+    {"type": "saturation", "amount": 1.12},
+    {"type": "contrast", "amount": 1.03},
+    {"type": "vignette", "strength": 0.28, "power": 1.8},
+    {"type": "grain", "amount": 0.005, "mono": true}
+  ]
+}

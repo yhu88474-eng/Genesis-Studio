@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "description": "Self-created / verified reference experience. Safe whitelist only: id, kind, title, tags, guidance, origin, styles. NO paths, images, user prompts or private history.",
+  "entries": [
+    {
+      "id": "ref.palette.steel-blue",
+      "kind": "palette",
+      "title": "钢蓝 + 暖木",
+      "tags": [
+        "手表",
+        "腕表",
+        "金属",
+        "钢",
+        "蓝",
+        "产品",
+        "静物"
+      ],
+      "guidance": "冷钢/深蓝占大面积，暖木色只占小面积；金属用锐利白色高光、深蓝阴影和低饱和过渡。",
+      "origin": "self-work:work.phase4.01_watch"
+    },
+    {
+      "id": "ref.palette.twilight-sunset",
+      "kind": "palette",
+      "title": "暮色紫橙",
+      "tags": [
+        "夕阳",
+        "落日",
+        "晚霞",
+        "海",
+        "天空",
+        "黄昏"
+      ],
+      "guidance": "天空从近黑紫到玫紫到橙金过渡，海用低一点饱和的紫蓝；小面积亮金做视觉重心。",
+      "origin": "self-work:work.sunset-ocean"
+    },
+    {
+      "id": "ref.palette.alpine-dawn",
+      "kind": "palette",
+      "title": "高山晨蓝",
+      "tags": [
+        "雪",
+        "山",
+        "湖",
+        "清晨",
+        "冬",
+        "冰",
+        "蓝"
+      ],
+      "guidance": "雪用偏冷暖蓝而非纯白；山影层从深蓝灰到浅灰蓝；一点暖金放在太阳/雪缘。",
+      "origin": "self-work:work.phase4.07_snow_lake"
+    },
+    {
+      "id": "ref.palette.rain-night",
+      "kind": "palette",
+      "title": "雨夜冷蓝 + 霓虹暖点",
+      "tags": [
+        "雨",
+        "夜",
+        "城市",
+        "街道",
+        "霓虹",
+        "灯",
+        "潮湿"
+      ],
+      "guidance": "建筑/天幕以深蓝黑压底，暖黄窗灯与青/粉霓虹只做小面积亮点；湿地反射压暗并打碎。",
+      "origin": "self-work:work.phase4.05_rain_city"
+    },
+    {
+      "id": "ref.palette.forest-mist",
+      "kind": "palette",
+      "title": "晨雾灰绿",
+      "tags": [
+        "森林",
+        "雾",
+        "树",
+        "晨",
+        "林",
+        "绿"
+      ],
+      "guidance": "用低饱和灰绿，越远越灰越淡；太阳光柱用米白，前景树干压到最深，保持空气透视。",
+      "origin": "self-work:work.phase4.04_forest"
+    },
+    {
+      "id": "ref.palette.limited-print",
+      "kind": "palette",
+      "title": "三色套印限制",
+      "tags": [
+        "木刻",
+        "版画",
+        "海报",
+        "套色",
+        "极简",
+        "剪纸"
+      ],
+      "guidance": "选 3–4 个实色（纸色、墨色、一个暖点）并让明度层次承担体积；别用很多渐变色。",
+      "origin": "verified:woodcut-study"
+    },
+    {
+      "id": "ref.composition.center-icon",
+      "kind": "composition",
+      "title": "中心图标式焦点",
+      "tags": [
+        "手表",
+        "产品",
+        "海报",
+        "居中",
+        "图标",
+        "徽章",
+        "静物"
+      ],
+      "guidance": "主体居中、左右对称，四周留黑/留白；用同心环和一个小色点做次级节奏。",
+      "origin": "self-work:work.phase4.01_watch"
+    },
+    {
+      "id": "ref.composition.rule-thirds",
+      "kind": "composition",
+      "title": "地平线三分 + 左右平衡",
+      "tags": [
+        "夕阳",
+        "海",
+        "日落",
+        "风景",
+        "山",
+        "湖"
+      ],
+      "guidance": "地平线放 0.56 或 0.6，太阳偏右，前景主体偏左；别把所有东西塞到画面正中。",
+      "origin": "self-work:work.sunset-ocean"
+    },
+    {
+      "id": "ref.composition.leading-lines",
+      "kind": "composition",
+      "title": "消失点/引导线",
+      "tags": [
+        "街道",
+        "建筑",
+        "道路",
+        "桥",
+        "长廊",
+        "透视",
+        "城市"
+      ],
+      "guidance": "两侧建筑/道路边线向一个消失点收，近大远小；中轴留一条亮路面或虚线引眼。",
+      "origin": "verified:phase3-street"
+    },
+    {
+      "id": "ref.composition.reflection",
+      "kind": "composition",
+      "title": "水面镜像 + 前景破对称",
+      "tags": [
+        "湖",
+        "海",
+        "倒影",
+        "雪山",
+        "镜面",
+        "水"
+      ],
+      "guidance": "主体和倒影上下镜像，倒影降对比/加水平扰动；前景一块石头或草打破完全对称。",
+      "origin": "self-work:work.phase4.07_snow_lake"
+    },
+    {
+      "id": "ref.composition.window-frame",
+      "kind": "composition",
+      "title": "窗框作为画中画",
+      "tags": [
+        "窗",
+        "室内",
+        "房间",
+        "窗台",
+        "窗外",
+        "门"
+      ],
+      "guidance": "窗框/门框包住最亮的外部景色；内墙暗，窗外亮；窗光/窗格投到室内地面做对应影子。",
+      "origin": "self-work:work.phase4.08_interior"
+    },
+    {
+      "id": "ref.composition.focal-hierarchy",
+      "kind": "composition",
+      "title": "大—中—小三级焦点",
+      "tags": [
+        "复杂",
+        "场景",
+        "街角",
+        "热闹",
+        "叙事"
+      ],
+      "guidance": "先放一个大块主体，再 2 个中景，再散点小细节；每级只对一种明度或色相负责。",
+      "origin": "verified:phase7-group"
+    },
+    {
+      "id": "ref.tech.edge-hatch",
+      "kind": "technique",
+      "title": "木刻：刻刀排线与硬边",
+      "tags": [
+        "木刻",
+        "版画",
+        "刻刀",
+        "套色",
+        "印刷"
+      ],
+      "styles": [
+        "woodcut"
+      ],
+      "guidance": "先压平成 4 级明度并选实色，再用同向/交叉排线画中间调，主体轮廓留硬边与缺口，最后叠纸张颗粒；不要仅换色。",
+      "origin": "algo:work.phase4.04_forest+style_woodcut"
+    },
+    {
+      "id": "ref.tech.ink-wash",
+      "kind": "technique",
+      "title": "水墨：晕染、软边、留白",
+      "tags": [
+        "水墨",
+        "留白",
+        "宣纸",
+        "墨",
+        "晕染"
+      ],
+      "styles": [
+        "ink"
+      ],
+      "guidance": "用大范围模糊墨色 + 局部浓墨边；最亮 20–30% 直接留纸白；纸纤维与轻颗粒叠在最后。",
+      "origin": "algo:style_ink"
+    },
+    {
+      "id": "ref.tech.papercut-layers",
+      "kind": "technique",
+      "title": "剪纸：平面分层 + 剪影投影",
+      "tags": [
+        "剪纸",
+        "叠层",
+        "纸雕",
+        "镂空"
+      ],
+      "styles": [
+        "papercut"
+      ],
+      "guidance": "把明度压成 3–4 层平面，每层剪影向右下偏移出阴影，接缝留浅纸色细边；最后加纸纹。",
+      "origin": "algo:style_papercut"
+    },
+    {
+      "id": "ref.tech.pixel-grid",
+      "kind": "technique",
+      "title": "像素：硬网格 + 小色板",
+      "tags": [
+        "像素",
+        "复古",
+        "游戏",
+        "网格"
+      ],
+      "styles": [
+        "pixel"
+      ],
+      "guidance": "缩到长边约 120–160 格，用 BOX 下采样后限 16–24 色（可轻微 Bayer 抖动），再最近邻放大，禁止抗锯齿。",
+      "origin": "algo:style_pixel"
+    },
+    {
+      "id": "ref.tech.fbm-fog",
+      "kind": "technique",
+      "title": "fbm 雾/云/光的空气透视",
+      "tags": [
+        "雾",
+        "云",
+        "森林",
+        "山",
+        "烟",
+        "空气透视",
+        "晨雾"
+      ],
+      "guidance": "多层 fbm 做低对比雾带；远层降低对比并混入天空色，太阳方向加径向光柱，不把所有层画同样清晰。",
+      "origin": "verified:phase1-m5+phase4-forest"
+    },
+    {
+      "id": "ref.tech.soft-light",
+      "kind": "technique",
+      "title": "软阴影 + AO 让室内落地",
+      "tags": [
+        "室内",
+        "房间",
+        "家具",
+        "地板",
+        "光影",
+        "窗光"
+      ],
+      "guidance": "主光用软的 SDF 阴影，近距离补 4 层 AO；窗框/窗格投到地板和墙上，暗部留一点冷补光。",
+      "origin": "verified:phase4-interior"
+    },
+    {
+      "id": "ref.palette.generic-contrast",
+      "kind": "palette",
+      "title": "通用：明度主导的 60/30/10",
+      "tags": [
+        "通用"
+      ],
+      "fallback": true,
+      "guidance": "先定明度大块，再定主色60%、辅色30%、强调色10%；冷暖各有职责，别让所有颜色同权。",
+      "origin": "verified:phase4-retrospective"
+    },
+    {
+      "id": "ref.composition.generic-hierarchy",
+      "kind": "composition",
+      "title": "通用：三级焦点，先大后小",
+      "tags": [
+        "通用"
+      ],
+      "fallback": true,
+      "guidance": "先画一个大块焦点，再放一到两个次级形体；背景低对比，主体明暗/形状最清楚，别平均分配细节。",
+      "origin": "verified:phase4-retrospective"
+    },
+    {
+      "id": "ref.tech.generic-layering",
+      "kind": "technique",
+      "title": "通用：形+明暗→质感→光",
+      "tags": [
+        "通用"
+      ],
+      "fallback": true,
+      "guidance": "先用简洁的 SDF/遮罩把形和明暗关系画对，再加一层材质/纹理，最后才叠高光、雾与颗粒。不要一开始堆噪声。",
+      "origin": "verified:phase4-retrospective"
+    }
+  ]
+}

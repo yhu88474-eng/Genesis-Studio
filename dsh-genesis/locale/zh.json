@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Genesis Studio · GVL 图像工作台",
+    "description": "在 DeepSeek Harness 内用 GVL（Genesis Visual Language）创作图片：输入画面描述，由当前 DeepSeek 账号模型（deepseek-flash）规划成 GVL JSON，再由自研 numpy + Pillow 引擎 genesis_engine 在本地真实渲染，不调用任何外部图像 AI。提供 8 个已验证的 Phase 4 预设场景、GVL 编辑器、seed/画幅/supersample 控件、历史记录、0–100 评分、收藏、PNG/GVL 导出、同 spec+seed 重新渲染与版本回滚；规划 token 与渲染秒数如实记录，不估算费用。未实现：局部重绘（inpainting）、任意宽高比的智能重构图、暂停/续跑、批量生成。依赖工作区中的 project-genesis 引擎；数据保存在 project-genesis/experiments/phase8/plugin-data/。",
+    "detail": "docs/DETAIL.md"
+  }
+}

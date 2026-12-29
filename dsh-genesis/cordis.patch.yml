@@ -1,0 +1,4 @@
+- insert:
+    - id: genesis
+      name: dsh-genesis
+      config: {}
